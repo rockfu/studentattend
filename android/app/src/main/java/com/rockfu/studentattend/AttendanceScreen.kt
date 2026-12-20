@@ -67,7 +67,7 @@ fun AttendanceScreen(
     LaunchedEffect(Unit) {
         while (true) {
             now = System.currentTimeMillis()
-            delay(15_000)
+            delay(1_000)
         }
     }
 
@@ -121,7 +121,10 @@ private fun Header(schoolName: String, nowMillis: Long) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(schoolName, color = Color.Gray, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.weight(1f))
-        Text(formatTime(nowMillis), color = Color.Gray, fontSize = 20.sp)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(formatDate(nowMillis), color = Color.Gray, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(formatTime(nowMillis), color = Color.Gray, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -256,9 +259,9 @@ private fun StatsBar(arrived: Int, roster: Int) {
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("今日到校", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text("今日到校", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.weight(1f))
-        Text("$arrived / $roster", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+        Text("$arrived / $roster", color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -273,6 +276,10 @@ private fun initials(student: Student): String {
     return if (letters.isEmpty()) student.chineseName.take(1) else letters.joinToString("")
 }
 
+private fun formatDate(millis: Long): String {
+    return SimpleDateFormat("yyyy年M月d日 EEEE", Locale.TRADITIONAL_CHINESE).format(Date(millis))
+}
+
 private fun formatTime(millis: Long): String {
-    return SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(millis))
+    return SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(millis))
 }

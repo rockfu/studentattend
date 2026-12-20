@@ -34,14 +34,20 @@ struct AttendanceView: View {
     }
 
     private var header: some View {
-        HStack {
-            Text(viewModel.schoolName)
-                .font(.title3.weight(.semibold))
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            HStack(alignment: .firstTextBaseline) {
+                Text(viewModel.schoolName)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(Self.hongKongDate.string(from: context.date))
+                        .font(.title3.weight(.semibold))
+                    Text(Self.hongKongTime.string(from: context.date))
+                        .font(.title2.monospacedDigit().weight(.semibold))
+                }
                 .foregroundStyle(.secondary)
-            Spacer()
-            Text(Date.now, format: .dateTime.hour().minute())
-                .font(.title3.monospacedDigit())
-                .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -154,18 +160,34 @@ struct AttendanceView: View {
     }
 
     private var statsBar: some View {
-        HStack {
+        HStack(alignment: .center) {
             Text("今日到校")
-                .font(.title2.weight(.semibold))
+                .font(.system(size: 34, weight: .semibold, design: .rounded))
             Spacer()
             Text("\(viewModel.arrivedCount) / \(viewModel.rosterCount)")
-                .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: 68, weight: .bold, design: .rounded).monospacedDigit())
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 16)
+        .padding(.horizontal, 28)
+        .padding(.vertical, 18)
         .background(Color(red: 0.12, green: 0.18, blue: 0.28), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("今日到校 \(viewModel.arrivedCount) / \(viewModel.rosterCount)")
     }
+
+    private static let hongKongDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_Hant_HK")
+        formatter.dateFormat = "yyyy年M月d日 EEEE"
+        return formatter
+    }()
+
+    private static let hongKongTime: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_Hant_HK")
+        formatter.dateFormat = "HH:mm:ss"
+        return formatter
+    }()
 
     private var backgroundColor: Color {
         switch viewModel.display {
