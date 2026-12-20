@@ -1,0 +1,53 @@
+{
+  "schoolName": "示範學校",
+  "students": [
+    {
+      "id": "S001",
+      "studentNumber": "2026001",
+      "chineseName": "陳大文",
+      "englishName": "Chan Tai Man",
+      "className": "1A",
+      "cardNumber": "1000000001"
+    },
+    {
+      "id": "S002",
+      "studentNumber": "2026002",
+      "chineseName": "李小明",
+      "englishName": "Lee Siu Ming",
+      "className": "1A",
+      "cardNumber": "1000000002"
+    },
+    {
+      "id": "S003",
+      "studentNumber": "2026003",
+      "chineseName": "王美玲",
+      "englishName": "Wong Mei Ling",
+      "className": "2B",
+      "cardNumber": "1000000003"
+    },
+    {
+      "id": "S004",
+      "studentNumber": "2026004",
+      "chineseName": "張志強",
+      "englishName": "Cheung Chi Keung",
+      "className": "3C",
+      "cardNumber": "1000000004"
+    },
+    {
+      "id": "S005",
+      "studentNumber": "2026005",
+      "chineseName": "林嘉欣",
+      "englishName": "Lam Ka Yan",
+      "className": "6B",
+      "cardNumber": "1000000005"
+    },
+    {
+      "id": "S006",
+      "studentNumber": "2026006",
+      "chineseName": "黃俊傑",
+      "englishName": "Wong Chun Kit",
+      "className": "4A",
+      "cardNumber": "1000000006"
+    }
+  ]
+}

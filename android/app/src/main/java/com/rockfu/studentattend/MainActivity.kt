@@ -1,0 +1,71 @@
+package com.rockfu.studentattend
+
+import android.os.Bundle
+import android.view.KeyEvent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+class MainActivity : ComponentActivity() {
+    private val viewModel: AttendanceViewModel by viewModels {
+        AttendanceViewModel.Factory(
+            roster = SampleRosterLoader.load(this),
+            store = AttendanceStore.from(this),
+        )
+    }
+
+    private val hidBuffer = StringBuilder()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+
+        setContent {
+            val state by viewModel.uiState.collectAsState()
+            MaterialTheme {
+                AttendanceScreen(
+                    state = state,
+                    onTestCardNumberChange = viewModel::onTestCardNumberChange,
+                    onTestFieldFocusChanged = viewModel::onTestFieldFocusChanged,
+                    onSubmitTestField = viewModel::submitTestField,
+                )
+            }
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (viewModel.uiState.value.testFieldFocused) {
+            return super.dispatchKeyEvent(event)
+        }
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    val value = hidBuffer.toString()
+                    hidBuffer.clear()
+                    if (value.isNotBlank()) {
+                        viewModel.submitRawCard(value)
+                    }
+                    return true
+                }
+                else -> {
+                    val unicode = event.unicodeChar
+                    if (unicode != 0) {
+                        hidBuffer.append(unicode.toChar())
+                        return true
+                    }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+}

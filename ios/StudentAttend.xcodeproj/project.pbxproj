@@ -1,0 +1,508 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D23D3F2C29B0C11704C1DC8 /* sample-roster.json in Resources */ = {isa = PBXBuildFile; fileRef = DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */; };
+		1A6091B121C68237353DD1C4 /* TestCardField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09CA664EBEADB4C58D767B55 /* TestCardField.swift */; };
+		2413C4D3E7C88F44159F33CD /* AttendanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */; };
+		2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */; };
+		5F43891A42B140419515CAB6 /* StudentAttendApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B7E8E3F64175758E8938E6D /* StudentAttendApp.swift */; };
+		60F6383EC007C55ADD9D710E /* CardNumberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000415AA71332316A15C643F /* CardNumberTests.swift */; };
+		64213C543AC1376A002FE114 /* StudentPhotoPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */; };
+		66A568CB3459D7905932D5F7 /* Student.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FA36B0B39165A1D1EC3CF5B /* Student.swift */; };
+		78D3FD20EAB4F13F2982B316 /* AttendanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85F193C023FCC81E43090AB /* AttendanceStore.swift */; };
+		867A56703F2BBB7326E271A2 /* AttendanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */; };
+		9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */; };
+		B0E0F8F7B13958E409F878F6 /* AttendanceFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */; };
+		B4A6221C24F49A598A149A0E /* CardNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8587599BFCB81788EE37D850 /* CardNumber.swift */; };
+		BA7C45BE4CF4CD2442A0CF4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB56C6E14B00A3D827CC772D /* Assets.xcassets */; };
+		CAEB59FA33206F97D504AED6 /* AttendanceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2164A10D2112E44B905F4A2D /* AttendanceViewModel.swift */; };
+		E0B08FC4C3A2B140AF7E06DD /* SampleRoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ADD0096C46F2A564EAC05FE /* SampleRoster.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A4272D3684F062AF41ED29A4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B9D92007BA1E1F5DFDC1BE55 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 380570B8CFEC720012650FDB;
+			remoteInfo = StudentAttend;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		000415AA71332316A15C643F /* CardNumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardNumberTests.swift; sourceTree = "<group>"; };
+		09CA664EBEADB4C58D767B55 /* TestCardField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestCardField.swift; sourceTree = "<group>"; };
+		2164A10D2112E44B905F4A2D /* AttendanceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceViewModel.swift; sourceTree = "<group>"; };
+		22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceView.swift; sourceTree = "<group>"; };
+		2FA36B0B39165A1D1EC3CF5B /* Student.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Student.swift; sourceTree = "<group>"; };
+		32E00C46C67385D37018AC85 /* StudentAttendTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = StudentAttendTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDCaptureField.swift; sourceTree = "<group>"; };
+		46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceFlowTests.swift; sourceTree = "<group>"; };
+		5B7E8E3F64175758E8938E6D /* StudentAttendApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentAttendApp.swift; sourceTree = "<group>"; };
+		65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceModels.swift; sourceTree = "<group>"; };
+		6ADD0096C46F2A564EAC05FE /* SampleRoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleRoster.swift; sourceTree = "<group>"; };
+		7F33E25909C1EA9F80369F90 /* StudentAttend.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StudentAttend.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8587599BFCB81788EE37D850 /* CardNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardNumber.swift; sourceTree = "<group>"; };
+		BB56C6E14B00A3D827CC772D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "sample-roster.json"; sourceTree = "<group>"; };
+		E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentPhotoPlaceholder.swift; sourceTree = "<group>"; };
+		EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackPlayer.swift; sourceTree = "<group>"; };
+		F85F193C023FCC81E43090AB /* AttendanceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		04D139D1134E1D847E78E1B6 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				8587599BFCB81788EE37D850 /* CardNumber.swift */,
+				EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		1D2D479648E2CB3263A36FC8 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */,
+				434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */,
+				E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */,
+				09CA664EBEADB4C58D767B55 /* TestCardField.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		349980E63C200359F6506339 = {
+			isa = PBXGroup;
+			children = (
+				FD2BF7EF9BABF0750D10F218 /* StudentAttend */,
+				4C8482881AA962C694081D61 /* StudentAttendTests */,
+				D1D051D56473CAA779C2E27F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		41756B661061B60C527AD83F /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */,
+				2FA36B0B39165A1D1EC3CF5B /* Student.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		4C8482881AA962C694081D61 /* StudentAttendTests */ = {
+			isa = PBXGroup;
+			children = (
+				46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */,
+				000415AA71332316A15C643F /* CardNumberTests.swift */,
+			);
+			path = StudentAttendTests;
+			sourceTree = "<group>";
+		};
+		5C6200D4698381612AA3B06D /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				F85F193C023FCC81E43090AB /* AttendanceStore.swift */,
+				6ADD0096C46F2A564EAC05FE /* SampleRoster.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		D1D051D56473CAA779C2E27F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7F33E25909C1EA9F80369F90 /* StudentAttend.app */,
+				32E00C46C67385D37018AC85 /* StudentAttendTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FD2BF7EF9BABF0750D10F218 /* StudentAttend */ = {
+			isa = PBXGroup;
+			children = (
+				BB56C6E14B00A3D827CC772D /* Assets.xcassets */,
+				2164A10D2112E44B905F4A2D /* AttendanceViewModel.swift */,
+				DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */,
+				5B7E8E3F64175758E8938E6D /* StudentAttendApp.swift */,
+				5C6200D4698381612AA3B06D /* Data */,
+				41756B661061B60C527AD83F /* Models */,
+				04D139D1134E1D847E78E1B6 /* Services */,
+				1D2D479648E2CB3263A36FC8 /* Views */,
+			);
+			path = StudentAttend;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		380570B8CFEC720012650FDB /* StudentAttend */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5745F4E5505B98C3D5BB7151 /* Build configuration list for PBXNativeTarget "StudentAttend" */;
+			buildPhases = (
+				40656B596D84DEFF32B04A35 /* Sources */,
+				5C69ECF4B8D3B3B0C8A944D2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StudentAttend;
+			packageProductDependencies = (
+			);
+			productName = StudentAttend;
+			productReference = 7F33E25909C1EA9F80369F90 /* StudentAttend.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A6189313B62E8608023C6337 /* StudentAttendTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A44E18CBF9185E9A30C0574F /* Build configuration list for PBXNativeTarget "StudentAttendTests" */;
+			buildPhases = (
+				F9D4E9F2935ED2B57C334494 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8C6BCFB99A7E2531E6BF7DB9 /* PBXTargetDependency */,
+			);
+			name = StudentAttendTests;
+			packageProductDependencies = (
+			);
+			productName = StudentAttendTests;
+			productReference = 32E00C46C67385D37018AC85 /* StudentAttendTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B9D92007BA1E1F5DFDC1BE55 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = F1C30221549EBD7A5CA93520 /* Build configuration list for PBXProject "StudentAttend" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 349980E63C200359F6506339;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D1D051D56473CAA779C2E27F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				380570B8CFEC720012650FDB /* StudentAttend */,
+				A6189313B62E8608023C6337 /* StudentAttendTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5C69ECF4B8D3B3B0C8A944D2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA7C45BE4CF4CD2442A0CF4F /* Assets.xcassets in Resources */,
+				0D23D3F2C29B0C11704C1DC8 /* sample-roster.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		40656B596D84DEFF32B04A35 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2413C4D3E7C88F44159F33CD /* AttendanceModels.swift in Sources */,
+				78D3FD20EAB4F13F2982B316 /* AttendanceStore.swift in Sources */,
+				867A56703F2BBB7326E271A2 /* AttendanceView.swift in Sources */,
+				CAEB59FA33206F97D504AED6 /* AttendanceViewModel.swift in Sources */,
+				B4A6221C24F49A598A149A0E /* CardNumber.swift in Sources */,
+				2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */,
+				9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */,
+				E0B08FC4C3A2B140AF7E06DD /* SampleRoster.swift in Sources */,
+				66A568CB3459D7905932D5F7 /* Student.swift in Sources */,
+				5F43891A42B140419515CAB6 /* StudentAttendApp.swift in Sources */,
+				64213C543AC1376A002FE114 /* StudentPhotoPlaceholder.swift in Sources */,
+				1A6091B121C68237353DD1C4 /* TestCardField.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9D4E9F2935ED2B57C334494 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0E0F8F7B13958E409F878F6 /* AttendanceFlowTests.swift in Sources */,
+				60F6383EC007C55ADD9D710E /* CardNumberTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8C6BCFB99A7E2531E6BF7DB9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 380570B8CFEC720012650FDB /* StudentAttend */;
+			targetProxy = A4272D3684F062AF41ED29A4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5961B0F2F0FE1EFD6061BA3C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		906B880DAFEA0B8C990BBD2C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockfu.studentattend.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StudentAttend.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StudentAttend";
+			};
+			name = Debug;
+		};
+		9E54B00225FD19F8FB7A6F66 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "拍卡考勤";
+				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockfu.studentattend;
+				PRODUCT_NAME = StudentAttend;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		A0DEBBDE8A54FD8CBC6359EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		EC5B15BD96680BD482FBCA60 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "拍卡考勤";
+				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockfu.studentattend;
+				PRODUCT_NAME = StudentAttend;
+				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		FE6DCF14C11FDC674403FEF9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockfu.studentattend.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StudentAttend.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StudentAttend";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5745F4E5505B98C3D5BB7151 /* Build configuration list for PBXNativeTarget "StudentAttend" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC5B15BD96680BD482FBCA60 /* Debug */,
+				9E54B00225FD19F8FB7A6F66 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A44E18CBF9185E9A30C0574F /* Build configuration list for PBXNativeTarget "StudentAttendTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				906B880DAFEA0B8C990BBD2C /* Debug */,
+				FE6DCF14C11FDC674403FEF9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F1C30221549EBD7A5CA93520 /* Build configuration list for PBXProject "StudentAttend" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5961B0F2F0FE1EFD6061BA3C /* Debug */,
+				A0DEBBDE8A54FD8CBC6359EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B9D92007BA1E1F5DFDC1BE55 /* Project object */;
+}
