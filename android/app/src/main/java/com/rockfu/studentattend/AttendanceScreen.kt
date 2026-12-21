@@ -236,7 +236,7 @@ private fun TestEntryBar(
                 .weight(1f)
                 .onFocusChanged { onFocusChanged(it.isFocused) },
             singleLine = true,
-            placeholder = { Text("輸入 10 位 EM 卡號") },
+            placeholder = { Text("輸入 EM 卡號") },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done,

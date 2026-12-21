@@ -37,7 +37,7 @@ final class AttendanceViewModel: ObservableObject {
 
     func submitRawCard(_ raw: String) {
         guard let card = CardNumber.normalize(raw) else {
-            show(.invalid(message: "請輸入 10 位卡號"))
+            show(.invalid(message: "請輸入卡號"))
             return
         }
         process(cardNumber: card)

@@ -48,6 +48,14 @@
       "englishName": "Wong Chun Kit",
       "className": "4A",
       "cardNumber": "1000000006"
+    },
+    {
+      "id": "S007",
+      "studentNumber": "TEST001",
+      "chineseName": "測試卡",
+      "englishName": "Test Card",
+      "className": "測試",
+      "cardNumber": "0007679246"
     }
   ]
 }

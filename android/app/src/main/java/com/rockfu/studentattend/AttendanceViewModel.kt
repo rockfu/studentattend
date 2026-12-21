@@ -60,7 +60,7 @@ class AttendanceViewModel(
     fun submitRawCard(raw: String) {
         val card = CardNumber.normalize(raw)
         if (card == null) {
-            show(AttendanceDisplay.Invalid("請輸入 10 位卡號"))
+            show(AttendanceDisplay.Invalid("請輸入卡號"))
             return
         }
         process(card)

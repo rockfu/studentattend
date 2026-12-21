@@ -11,13 +11,18 @@ class CardNumberTest {
     }
 
     @Test
-    fun stripsAndPads() {
-        assertEquals("0000012345", CardNumber.normalize("  12345\n"))
+    fun preservesLeadingZeros() {
+        assertEquals("0007679246", CardNumber.normalize("0007679246"))
     }
 
     @Test
-    fun keepsLastTenDigits() {
-        assertEquals("1000000001", CardNumber.normalize("991000000001"))
+    fun keepsElevenDigitValue() {
+        assertEquals("00007679246", CardNumber.normalize("00007679246"))
+    }
+
+    @Test
+    fun stripsAndPads() {
+        assertEquals("0000012345", CardNumber.normalize("  12345\n"))
     }
 
     @Test

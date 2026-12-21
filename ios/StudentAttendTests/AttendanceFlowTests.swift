@@ -53,4 +53,49 @@ final class AttendanceFlowTests: XCTestCase {
         XCTAssertEqual(viewModel.arrivedCount, 1)
         XCTAssertEqual(viewModel.rosterCount, 1)
     }
+
+    func testRealCardWithLeadingZerosSucceedsAndElevenDigitValueDoesNot() {
+        let roster = SampleRoster(
+            schoolName: "示範學校",
+            students: [
+                Student(
+                    id: "S007",
+                    studentNumber: "TEST001",
+                    chineseName: "測試卡",
+                    englishName: "Test Card",
+                    className: "測試",
+                    cardNumber: "0007679246"
+                ),
+                Student(
+                    id: "S002",
+                    studentNumber: "2026002",
+                    chineseName: "李小明",
+                    englishName: "Lee Siu Ming",
+                    className: "1A",
+                    cardNumber: "1000000002"
+                )
+            ]
+        )
+        let store = AttendanceStore(fileURL: storeURL)
+        let viewModel = AttendanceViewModel(roster: roster, store: store, idleDelayNanoseconds: 60_000_000_000)
+
+        viewModel.submitRawCard("0007679246")
+        guard case .success(let student, _) = viewModel.display else {
+            return XCTFail("expected real card success")
+        }
+        XCTAssertEqual(student.chineseName, "測試卡")
+        XCTAssertEqual(student.cardNumber, "0007679246")
+
+        viewModel.submitRawCard("00007679246")
+        guard case .unknown(let card) = viewModel.display else {
+            return XCTFail("expected unregistered 11-digit card")
+        }
+        XCTAssertEqual(card, "00007679246")
+
+        viewModel.submitRawCard("1000000002")
+        guard case .success(let sample, _) = viewModel.display else {
+            return XCTFail("expected sample card success")
+        }
+        XCTAssertEqual(sample.chineseName, "李小明")
+    }
 }

@@ -13,7 +13,7 @@ struct TestCardField: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextField {
         let field = UITextField()
         field.delegate = context.coordinator
-        field.placeholder = "輸入 10 位 EM 卡號"
+        field.placeholder = "輸入 EM 卡號"
         field.keyboardType = .numberPad
         field.borderStyle = .roundedRect
         field.font = .monospacedDigitSystemFont(ofSize: 22, weight: .regular)

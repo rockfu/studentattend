@@ -6,12 +6,16 @@ final class CardNumberTests: XCTestCase {
         XCTAssertEqual(CardNumber.normalize("1000000001"), "1000000001")
     }
 
-    func testNormalizeStripsNonDigitsAndPads() {
-        XCTAssertEqual(CardNumber.normalize("  12345\n"), "0000012345")
+    func testNormalizePreservesLeadingZeros() {
+        XCTAssertEqual(CardNumber.normalize("0007679246"), "0007679246")
     }
 
-    func testNormalizeKeepsLastTenDigits() {
-        XCTAssertEqual(CardNumber.normalize("991000000001"), "1000000001")
+    func testNormalizeKeepsElevenDigitValue() {
+        XCTAssertEqual(CardNumber.normalize("00007679246"), "00007679246")
+    }
+
+    func testNormalizeStripsNonDigitsAndPads() {
+        XCTAssertEqual(CardNumber.normalize("  12345\n"), "0000012345")
     }
 
     func testNormalizeRejectsEmpty() {
