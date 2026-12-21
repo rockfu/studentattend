@@ -14,10 +14,11 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AttendanceViewModel by viewModels {
+        val seed = SampleRosterLoader.load(this)
         AttendanceViewModel.Factory(
-            roster = SampleRosterLoader.load(this),
             store = AttendanceStore.from(this),
             settings = StaffSettingsStore.from(this),
+            rosterStore = RosterStore.from(this, seed),
         )
     }
 
@@ -44,9 +45,7 @@ class MainActivity : ComponentActivity() {
                     )
                     StaffGate.SETTINGS -> StaffSettingsScreen(
                         state = state,
-                        onSchoolNameChange = viewModel::updateSchoolName,
-                        onLateTimeChange = viewModel::updateLateTime,
-                        onLeave = viewModel::lockStaffSettings,
+                        viewModel = viewModel,
                     )
                     StaffGate.LOCKED -> AttendanceScreen(
                         state = state,
@@ -61,7 +60,27 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (viewModel.uiState.value.testFieldFocused || viewModel.uiState.value.staffGate != StaffGate.LOCKED) {
+        val state = viewModel.uiState.value
+        if (state.bindingCard) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                        val value = hidBuffer.toString()
+                        hidBuffer.clear()
+                        if (value.isNotBlank()) viewModel.submitRawCard(value)
+                        return true
+                    }
+                    else -> {
+                        val unicode = event.unicodeChar
+                        if (unicode != 0) {
+                            hidBuffer.append(unicode.toChar())
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        if (state.testFieldFocused || state.staffGate != StaffGate.LOCKED) {
             return super.dispatchKeyEvent(event)
         }
         if (event.action == KeyEvent.ACTION_DOWN) {

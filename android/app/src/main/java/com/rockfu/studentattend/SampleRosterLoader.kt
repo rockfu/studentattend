@@ -23,6 +23,7 @@ object SampleRosterLoader {
                         englishName = item.getString("englishName"),
                         className = item.getString("className"),
                         cardNumber = item.getString("cardNumber"),
+                        photoFileName = item.optString("photoFileName").ifBlank { null },
                     )
                 )
             }

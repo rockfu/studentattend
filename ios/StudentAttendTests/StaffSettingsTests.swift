@@ -6,6 +6,7 @@ final class StaffSettingsTests: XCTestCase {
     private var suiteName: String!
     private var defaults: UserDefaults!
     private var storeURL: URL!
+    private var rosterURL: URL!
 
     override func setUp() {
         super.setUp()
@@ -13,11 +14,13 @@ final class StaffSettingsTests: XCTestCase {
         defaults = UserDefaults(suiteName: suiteName)
         defaults.removePersistentDomain(forName: suiteName)
         storeURL = FileManager.default.temporaryDirectory.appendingPathComponent("taps-\(UUID().uuidString).json")
+        rosterURL = FileManager.default.temporaryDirectory.appendingPathComponent("roster-\(UUID().uuidString).json")
     }
 
     override func tearDown() {
         defaults.removePersistentDomain(forName: suiteName)
         try? FileManager.default.removeItem(at: storeURL)
+        try? FileManager.default.removeItem(at: rosterURL)
         super.tearDown()
     }
 
@@ -86,6 +89,9 @@ final class StaffSettingsTests: XCTestCase {
             roster: roster,
             store: AttendanceStore(fileURL: storeURL),
             settings: settings ?? StaffSettingsStore(defaults: defaults),
+            rosterStore: RosterStore(seed: roster, fileURL: rosterURL),
+            photoStore: PhotoStore(folder: FileManager.default.temporaryDirectory.appendingPathComponent("photos-\(UUID().uuidString)", isDirectory: true)),
+            auditStore: AuditStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("audit-\(UUID().uuidString).json")),
             idleDelayNanoseconds: 60_000_000_000
         )
     }

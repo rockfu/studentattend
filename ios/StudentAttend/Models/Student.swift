@@ -1,15 +1,16 @@
 import Foundation
 
 struct Student: Codable, Identifiable, Equatable, Hashable {
-    let id: String
-    let studentNumber: String
-    let chineseName: String
-    let englishName: String
-    let className: String
-    let cardNumber: String
+    var id: String
+    var studentNumber: String
+    var chineseName: String
+    var englishName: String
+    var className: String
+    var cardNumber: String
+    var photoFileName: String? = nil
 }
 
 struct SampleRoster: Codable, Equatable {
-    let schoolName: String
-    let students: [Student]
+    var schoolName: String
+    var students: [Student]
 }

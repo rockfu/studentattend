@@ -3,22 +3,31 @@ import SwiftUI
 struct StudentPhotoPlaceholder: View {
     let student: Student
     var size: CGFloat = 280
+    var photo: UIImage? = nil
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(placeholderColor.gradient)
-            VStack(spacing: 12) {
-                Image(systemName: "person.crop.square.fill")
-                    .font(.system(size: size * 0.38))
-                    .foregroundStyle(.white.opacity(0.92))
-                Text(initials)
-                    .font(.system(size: size * 0.12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
+            if let photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            } else {
+                VStack(spacing: 12) {
+                    Image(systemName: "person.crop.square.fill")
+                        .font(.system(size: size * 0.38))
+                        .foregroundStyle(.white.opacity(0.92))
+                    Text(initials)
+                        .font(.system(size: size * 0.12, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white)
+                }
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("學生相片預留位置")
+        .accessibilityLabel(photo == nil ? "學生相片預留位置" : "學生相片")
     }
 
     private var initials: String {

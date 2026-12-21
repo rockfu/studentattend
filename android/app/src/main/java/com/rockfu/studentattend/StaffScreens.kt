@@ -15,10 +15,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,13 +98,29 @@ fun StaffPinScreen(
 }
 
 @Composable
-fun StaffSettingsScreen(
-    state: AttendanceUiState,
-    onSchoolNameChange: (String) -> Unit,
-    onLateTimeChange: (String) -> Unit,
-    onLeave: () -> Unit,
-) {
-    var placeholder by remember { mutableStateOf<String?>(null) }
+fun StaffSettingsScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+    if (state.pendingAction != null) {
+        StaffPinScreen(
+            pin = state.actionPin,
+            errorMessage = state.actionPinError,
+            onDigit = viewModel::appendPinDigit,
+            onSubmit = viewModel::submitActionPin,
+            onCancel = viewModel::cancelActionPin,
+        )
+        return
+    }
+    when (state.staffPage) {
+        StaffPage.HOME -> StaffHome(state, viewModel)
+        StaffPage.STUDENTS -> StudentListScreen(state, viewModel)
+        StaffPage.EDITOR -> StudentEditorScreen(state, viewModel)
+        StaffPage.IMPORT -> ImportPreviewScreen(state, viewModel)
+        StaffPage.EXPORT -> ExportPreviewScreen(state, viewModel)
+        StaffPage.SECURITY -> SecurityScreen(state, viewModel)
+    }
+}
+
+@Composable
+private fun StaffHome(state: AttendanceUiState, viewModel: AttendanceViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -112,7 +131,7 @@ fun StaffSettingsScreen(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text("職員設定", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = StaffInk)
             Spacer(Modifier.weight(1f))
-            Button(onClick = onLeave) { Text("離開") }
+            Button(onClick = viewModel::lockStaffSettings) { Text("離開") }
         }
         Spacer(Modifier.height(20.dp))
         SettingsCard("今日統計") {
@@ -122,35 +141,178 @@ fun StaffSettingsScreen(
             StatLine("出席率", attendanceRate(state.arrivedCount, state.rosterCount))
         }
         Spacer(Modifier.height(16.dp))
+        SettingsCard("學生") {
+            PlaceholderButton("學生名單") { viewModel.openPage(StaffPage.STUDENTS) }
+            PlaceholderButton("新增學生") { viewModel.beginAddStudent() }
+        }
+        Spacer(Modifier.height(16.dp))
         SettingsCard("匯入／匯出") {
-            PlaceholderButton("匯入學生名單") { placeholder = "匯入學生名單稍後提供，這一版只保留入口。" }
-            PlaceholderButton("匯入相片") { placeholder = "匯入相片稍後提供，這一版只保留入口。" }
-            PlaceholderButton("匯出今日考勤") { placeholder = "匯出今日考勤稍後提供，這一版只保留入口。" }
-            PlaceholderButton("匯出學生名單") { placeholder = "匯出學生名單稍後提供，這一版只保留入口。" }
-            if (placeholder != null) {
-                Text(placeholder!!, color = Color.Gray, modifier = Modifier.padding(top = 8.dp))
+            CsvImportMode.entries.forEach { mode ->
+                OutlinedButton(onClick = { viewModel.setImportMode(mode) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (state.importMode == mode) "已選 ${mode.title}" else mode.title)
+                }
+            }
+            OutlinedTextField(
+                value = state.importText,
+                onValueChange = viewModel::setImportText,
+                label = { Text("貼上學生 CSV") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PlaceholderButton("預覽匯入") {
+                viewModel.requestProtected(StaffProtectedAction.IMPORT) { viewModel.previewImport() }
+            }
+            PlaceholderButton("匯出今日考勤") {
+                viewModel.requestProtected(StaffProtectedAction.EXPORT) { viewModel.prepareExport(ExportKind.TODAY) }
+            }
+            PlaceholderButton("匯出學生名單") {
+                viewModel.requestProtected(StaffProtectedAction.EXPORT) { viewModel.prepareExport(ExportKind.ROSTER) }
+            }
+            Text("相片 ZIP 配對未做。可在學生編輯時綁定相片檔名規則。", color = Color.Gray)
+            if (state.staffMessage != null) {
+                Text(state.staffMessage, color = Color.Gray, modifier = Modifier.padding(top = 8.dp))
             }
         }
         Spacer(Modifier.height(16.dp))
         SettingsCard("一般設定") {
-            OutlinedTextField(
-                value = state.schoolName,
-                onValueChange = onSchoolNameChange,
-                label = { Text("學校名稱") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-            )
+            OutlinedTextField(state.schoolName, viewModel::updateSchoolName, label = { Text("學校名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = state.lateTime,
-                onValueChange = onLateTimeChange,
-                label = { Text("遲到時間 HH:mm") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-            )
+            OutlinedTextField(state.lateTime, viewModel::updateLateTime, label = { Text("遲到時間 HH:mm") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Spacer(Modifier.height(12.dp))
-            Text("職員 PIN 預設 1234", color = Color.Gray)
+            OutlinedTextField(state.photoRule, viewModel::updatePhotoRule, label = { Text("相片檔名規則") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Text("可用 {學號} {班別} {中文姓名} {英文姓名} {卡號}", color = Color.Gray)
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(state.deviceName, viewModel::updateDeviceName, label = { Text("裝置名稱") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(12.dp))
+            Text("同步狀態：本機離線，未連接後台", color = Color.Gray)
+            PlaceholderButton("密碼鎖定") { viewModel.openPage(StaffPage.SECURITY) }
         }
+    }
+}
+
+@Composable
+private fun StudentListScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+    Column(Modifier.fillMaxSize().background(Color(0xFFEDF4FA)).padding(24.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
+            Spacer(Modifier.width(12.dp))
+            Text("學生名單", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+            Spacer(Modifier.weight(1f))
+            Button(onClick = viewModel::beginAddStudent) { Text("新增") }
+        }
+        OutlinedTextField(state.studentQuery, viewModel::setStudentQuery, label = { Text("搜尋") }, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            viewModel.filteredStudents().forEach { student ->
+                OutlinedButton(onClick = { viewModel.beginEdit(student) }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text("${student.className} ${student.chineseName}  ${student.cardNumber}")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudentEditorScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+    val editor = state.editor ?: return
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("刪除學生") },
+            text = { Text("會刪除 ${editor.chineseName}。歷史拍卡記錄會保留。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    viewModel.requestProtected(StaffProtectedAction.DELETE) {
+                        viewModel.deleteStudent(editor)
+                        viewModel.openPage(StaffPage.STUDENTS)
+                    }
+                }) { Text("刪除") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text("取消") }
+            },
+        )
+    }
+    Column(Modifier.fillMaxSize().background(Color.White).padding(24.dp).verticalScroll(rememberScrollState())) {
+        Row {
+            Button(onClick = { viewModel.openPage(StaffPage.STUDENTS) }) { Text("取消") }
+            Spacer(Modifier.width(12.dp))
+            Button(onClick = viewModel::saveEditor) { Text("儲存") }
+            Spacer(Modifier.width(12.dp))
+            Button(onClick = { confirmDelete = true }) { Text("刪除") }
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(editor.chineseName, { value -> viewModel.updateEditor { it.copy(chineseName = value) } }, label = { Text("中文姓名") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(editor.englishName, { value -> viewModel.updateEditor { it.copy(englishName = value) } }, label = { Text("英文姓名") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(editor.className, { value -> viewModel.updateEditor { it.copy(className = value) } }, label = { Text("班別") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(editor.studentNumber, { value -> viewModel.updateEditor { it.copy(studentNumber = value) } }, label = { Text("學號") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(editor.cardNumber, { value -> viewModel.updateEditor { it.copy(cardNumber = value) } }, label = { Text("卡號") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = viewModel::startBindingCard) { Text(if (state.bindingCard) "等待拍卡" else "拍新卡綁定") }
+        if (state.staffMessage != null) Text(state.staffMessage, color = Color.Gray)
+        if (state.editorError != null) Text(state.editorError, color = Color.Red)
+        Text("預期相片檔名：${PhotoFileName.expectedName(state.photoRule, editor)}", color = Color.Gray)
+    }
+}
+
+@Composable
+private fun ImportPreviewScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+    val preview = state.importPreview
+    Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState())) {
+        Text("匯入預覽", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        if (preview == null) {
+            Text("沒有預覽")
+        } else {
+            Text("有效 ${preview.validRows.size}　錯誤 ${preview.errorRows.size}　${state.importMode.title}")
+            preview.errorRows.forEach { row ->
+                Text("第 ${row.lineNumber} 行 ${row.errors.joinToString("；")}", color = Color.Red)
+            }
+            preview.validRows.forEach { row ->
+                Text("${row.className} ${row.chineseName} ${row.normalizedCard ?: row.rawCard}")
+            }
+            Button(onClick = viewModel::applyImport, enabled = preview.validRows.isNotEmpty()) { Text("匯入有效列") }
+        }
+        Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
+    }
+}
+
+@Composable
+private fun ExportPreviewScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+    Column(Modifier.fillMaxSize().padding(24.dp)) {
+        Text(if (state.exportKind == ExportKind.TODAY) "匯出今日考勤" else "匯出學生名單", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(state.exportName, color = Color.Gray)
+        Spacer(Modifier.height(12.dp))
+        Text(state.exportText, modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()))
+        Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
+    }
+}
+
+@Composable
+private fun SecurityScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+    var current by remember { mutableStateOf("") }
+    var newPin by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState())) {
+        Text("密碼鎖定", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(current, { current = it }, label = { Text("目前 PIN") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(newPin, { newPin = it }, label = { Text("新 PIN") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(confirm, { confirm = it }, label = { Text("再輸入新 PIN") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = { message = viewModel.changePin(current, newPin, confirm) ?: "PIN 已更新" }) { Text("儲存新 PIN") }
+        if (message != null) Text(message!!)
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = { viewModel.updateIdleLock((state.idleLockSeconds - 30).coerceAtLeast(0)) }) { Text("-") }
+            Text("閒置 ${state.idleLockSeconds} 秒後自動鎖", modifier = Modifier.padding(horizontal = 12.dp))
+            Button(onClick = { viewModel.updateIdleLock(state.idleLockSeconds + 30) }) { Text("+") }
+        }
+        StaffProtectedAction.entries.forEach { action ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(action.title, modifier = Modifier.weight(1f))
+                Switch(checked = state.pinFlags[action] != false, onCheckedChange = { viewModel.setRequiresPin(action, it) })
+            }
+        }
+        Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
     }
 }
 

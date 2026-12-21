@@ -23,7 +23,7 @@ struct AttendanceView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 12)
 
-                HIDCaptureField(isActive: !testFieldFocused && !viewModel.isStaffAreaOpen) { card in
+                HIDCaptureField(isActive: viewModel.hidCaptureActive && !testFieldFocused) { card in
                     viewModel.submitRawCard(card)
                 }
                 .frame(width: 0, height: 0)
@@ -112,7 +112,7 @@ struct AttendanceView: View {
 
     private func studentResult(student: Student, photoSize: CGFloat, caption: String, captionColor: Color) -> some View {
         VStack(spacing: 18) {
-            StudentPhotoPlaceholder(student: student, size: photoSize)
+            StudentPhotoPlaceholder(student: student, size: photoSize, photo: viewModel.photoImage(for: student))
                 .overlay(
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .stroke(borderColor, lineWidth: 10)

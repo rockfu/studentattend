@@ -21,7 +21,7 @@ struct StaffPinView: View {
                     .accessibilityIdentifier("staff-pin-prompt")
 
                 HStack(spacing: 16) {
-                    ForEach(0..<4, id: \.self) { index in
+                    ForEach(0..<max(4, pin.count), id: \.self) { index in
                         Circle()
                             .fill(index < pin.count ? Color.white : Color.white.opacity(0.25))
                             .frame(width: 22, height: 22)

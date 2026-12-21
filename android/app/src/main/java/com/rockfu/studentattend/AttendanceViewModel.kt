@@ -19,6 +19,17 @@ enum class StaffGate {
     SETTINGS,
 }
 
+enum class StaffPage {
+    HOME,
+    STUDENTS,
+    EDITOR,
+    IMPORT,
+    EXPORT,
+    SECURITY,
+}
+
+enum class ExportKind { TODAY, ROSTER }
+
 data class AttendanceUiState(
     val schoolName: String,
     val display: AttendanceDisplay = AttendanceDisplay.Idle,
@@ -30,29 +41,52 @@ data class AttendanceUiState(
     val pinInput: String = "",
     val pinError: String? = null,
     val lateTime: String = StaffSettingsStore.DEFAULT_LATE_TIME,
+    val students: List<Student> = emptyList(),
+    val staffPage: StaffPage = StaffPage.HOME,
+    val studentQuery: String = "",
+    val editor: Student? = null,
+    val editorError: String? = null,
+    val bindingCard: Boolean = false,
+    val importText: String = "",
+    val importMode: CsvImportMode = CsvImportMode.UPSERT,
+    val importPreview: CsvPreview? = null,
+    val exportKind: ExportKind = ExportKind.TODAY,
+    val exportText: String = "",
+    val exportName: String = "",
+    val idleLockSeconds: Int = StaffSettingsStore.DEFAULT_IDLE,
+    val photoRule: String = PhotoFileName.DEFAULT_RULE,
+    val deviceName: String = "Android",
+    val pinFlags: Map<StaffProtectedAction, Boolean> = emptyMap(),
+    val pendingAction: StaffProtectedAction? = null,
+    val actionPin: String = "",
+    val actionPinError: String? = null,
+    val staffMessage: String? = null,
 )
 
 class AttendanceViewModel(
-    private val roster: SampleRoster,
     private val store: AttendanceStore,
     private val settings: StaffSettingsStore,
+    private val rosterStore: RosterStore,
     private val idleDelayMs: Long = 4_000L,
 ) : ViewModel() {
-    private val studentsByCard = roster.students.mapNotNull { student ->
-        CardNumber.normalize(student.cardNumber)?.let { it to student }
-    }.toMap()
-
     private val _uiState = MutableStateFlow(
         AttendanceUiState(
-            schoolName = settings.schoolName(roster.schoolName),
+            schoolName = settings.schoolName(rosterStore.roster.schoolName),
             arrivedCount = store.uniqueArrivedCountToday(),
-            rosterCount = roster.students.size,
+            rosterCount = rosterStore.roster.students.size,
             lateTime = settings.lateTime,
+            students = rosterStore.roster.students,
+            idleLockSeconds = settings.idleLockSeconds,
+            photoRule = settings.photoRule,
+            deviceName = settings.deviceName,
+            pinFlags = StaffProtectedAction.entries.associateWith { settings.requiresPin(it) },
         )
     )
     val uiState: StateFlow<AttendanceUiState> = _uiState
 
     private var idleJob: Job? = null
+    private var staffIdleJob: Job? = null
+    private var pendingHandler: (() -> Unit)? = null
     private val tone = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
 
     fun onTestCardNumberChange(value: String) {
@@ -70,9 +104,7 @@ class AttendanceViewModel(
     }
 
     fun openStaffPin() {
-        _uiState.update {
-            it.copy(staffGate = StaffGate.PIN, pinInput = "", pinError = null, testFieldFocused = false)
-        }
+        _uiState.update { it.copy(staffGate = StaffGate.PIN, pinInput = "", pinError = null, testFieldFocused = false) }
     }
 
     fun cancelStaffPin() {
@@ -81,89 +113,323 @@ class AttendanceViewModel(
 
     fun appendPinDigit(digit: String) {
         _uiState.update { state ->
-            if (state.pinInput.length >= 8) state else state.copy(pinInput = state.pinInput + digit, pinError = null)
+            if (state.pendingAction != null) {
+                if (state.actionPin.length >= 8) state else state.copy(actionPin = state.actionPin + digit, actionPinError = null)
+            } else if (state.pinInput.length >= 8) {
+                state
+            } else {
+                state.copy(pinInput = state.pinInput + digit, pinError = null)
+            }
         }
     }
 
     fun submitStaffPin() {
-        val candidate = _uiState.value.pinInput
-        if (settings.matches(candidate)) {
+        val state = _uiState.value
+        if (state.pendingAction != null) {
+            submitActionPin()
+            return
+        }
+        if (settings.matches(state.pinInput)) {
             _uiState.update {
                 it.copy(
                     staffGate = StaffGate.SETTINGS,
                     pinInput = "",
                     pinError = null,
+                    staffPage = StaffPage.HOME,
                     arrivedCount = store.uniqueArrivedCountToday(),
-                    rosterCount = roster.students.size,
+                    rosterCount = it.students.size,
                 )
             }
+            bumpStaffActivity()
         } else {
             _uiState.update { it.copy(pinInput = "", pinError = "PIN 不正確") }
         }
     }
 
     fun lockStaffSettings() {
+        staffIdleJob?.cancel()
+        pendingHandler = null
         _uiState.update {
             it.copy(
                 staffGate = StaffGate.LOCKED,
                 pinInput = "",
                 pinError = null,
-                schoolName = settings.schoolName(roster.schoolName),
+                staffPage = StaffPage.HOME,
+                bindingCard = false,
+                pendingAction = null,
+                schoolName = settings.schoolName(rosterStore.roster.schoolName),
                 lateTime = settings.lateTime,
+                idleLockSeconds = settings.idleLockSeconds,
+                photoRule = settings.photoRule,
+                deviceName = settings.deviceName,
             )
+        }
+    }
+
+    fun bumpStaffActivity() {
+        staffIdleJob?.cancel()
+        val seconds = settings.idleLockSeconds
+        if (_uiState.value.staffGate != StaffGate.SETTINGS || seconds <= 0) return
+        staffIdleJob = viewModelScope.launch {
+            delay(seconds * 1_000L)
+            lockStaffSettings()
         }
     }
 
     fun updateSchoolName(name: String) {
         settings.setSchoolName(name)
-        _uiState.update { it.copy(schoolName = settings.schoolName(roster.schoolName)) }
+        _uiState.update { it.copy(schoolName = settings.schoolName(rosterStore.roster.schoolName)) }
+        bumpStaffActivity()
     }
 
     fun updateLateTime(value: String) {
         settings.setLateTime(value)
         _uiState.update { it.copy(lateTime = settings.lateTime) }
+        bumpStaffActivity()
+    }
+
+    fun updatePhotoRule(value: String) {
+        settings.setPhotoRule(value)
+        _uiState.update { it.copy(photoRule = settings.photoRule) }
+        bumpStaffActivity()
+    }
+
+    fun updateDeviceName(value: String) {
+        settings.setDeviceName(value)
+        _uiState.update { it.copy(deviceName = settings.deviceName) }
+        bumpStaffActivity()
+    }
+
+    fun updateIdleLock(value: Int) {
+        settings.setIdleLockSeconds(value)
+        _uiState.update { it.copy(idleLockSeconds = settings.idleLockSeconds) }
+        bumpStaffActivity()
+    }
+
+    fun setRequiresPin(action: StaffProtectedAction, required: Boolean) {
+        settings.setRequiresPin(action, required)
+        _uiState.update { it.copy(pinFlags = StaffProtectedAction.entries.associateWith { item -> settings.requiresPin(item) }) }
+        bumpStaffActivity()
+    }
+
+    fun changePin(current: String, newPin: String, confirm: String): String? {
+        if (!settings.matches(current)) return "目前 PIN 不正確"
+        val digits = newPin.filter { it.isDigit() }
+        if (digits.length !in 4..8) return "新 PIN 要 4 至 8 位數字"
+        if (digits != confirm.filter { it.isDigit() }) return "兩次新 PIN 不一致"
+        settings.setPin(digits)
+        bumpStaffActivity()
+        return null
+    }
+
+    fun openPage(page: StaffPage) {
+        _uiState.update { it.copy(staffPage = page, staffMessage = null) }
+        bumpStaffActivity()
+    }
+
+    fun requestProtected(action: StaffProtectedAction, perform: () -> Unit) {
+        bumpStaffActivity()
+        if (settings.requiresPin(action)) {
+            pendingHandler = perform
+            _uiState.update { it.copy(pendingAction = action, actionPin = "", actionPinError = null) }
+        } else {
+            perform()
+        }
+    }
+
+    fun submitActionPin() {
+        if (settings.matches(_uiState.value.actionPin)) {
+            val handler = pendingHandler
+            pendingHandler = null
+            _uiState.update { it.copy(pendingAction = null, actionPin = "", actionPinError = null) }
+            handler?.invoke()
+        } else {
+            _uiState.update { it.copy(actionPin = "", actionPinError = "PIN 不正確") }
+        }
+    }
+
+    fun cancelActionPin() {
+        pendingHandler = null
+        _uiState.update { it.copy(pendingAction = null, actionPin = "", actionPinError = null) }
+    }
+
+    fun setStudentQuery(query: String) {
+        _uiState.update { it.copy(studentQuery = query) }
+        bumpStaffActivity()
+    }
+
+    fun filteredStudents(): List<Student> {
+        val query = _uiState.value.studentQuery.trim()
+        if (query.isEmpty()) return _uiState.value.students
+        return _uiState.value.students.filter {
+            it.chineseName.contains(query, true) ||
+                it.englishName.contains(query, true) ||
+                it.className.contains(query, true) ||
+                it.studentNumber.contains(query, true) ||
+                it.cardNumber.contains(query)
+        }
+    }
+
+    fun beginAddStudent() {
+        requestProtected(StaffProtectedAction.EDIT) {
+            _uiState.update {
+                it.copy(
+                    staffPage = StaffPage.EDITOR,
+                    editor = Student(UUID.randomUUID().toString(), "", "", "", "", ""),
+                    editorError = null,
+                    bindingCard = false,
+                )
+            }
+        }
+    }
+
+    fun beginEdit(student: Student) {
+        requestProtected(StaffProtectedAction.EDIT) {
+            _uiState.update { it.copy(staffPage = StaffPage.EDITOR, editor = student, editorError = null, bindingCard = false) }
+        }
+    }
+
+    fun updateEditor(transform: (Student) -> Student) {
+        _uiState.update { state -> state.editor?.let { state.copy(editor = transform(it)) } ?: state }
+        bumpStaffActivity()
+    }
+
+    fun startBindingCard() {
+        _uiState.update { it.copy(bindingCard = true, staffMessage = "請拍新卡，或輸入卡號") }
+        bumpStaffActivity()
+    }
+
+    fun saveEditor() {
+        val editor = _uiState.value.editor ?: return
+        val error = saveStudent(editor)
+        if (error == null) {
+            _uiState.update { it.copy(staffPage = StaffPage.STUDENTS, editor = null, bindingCard = false, editorError = null) }
+        } else {
+            _uiState.update { it.copy(editorError = error) }
+        }
+    }
+
+    fun saveStudent(student: Student): String? {
+        val next = student.copy(
+            chineseName = student.chineseName.trim(),
+            englishName = student.englishName.trim(),
+            className = student.className.trim(),
+            studentNumber = student.studentNumber.trim(),
+        )
+        if (next.chineseName.isEmpty()) return "請輸入中文姓名"
+        if (next.className.isEmpty()) return "請輸入班別"
+        if (next.studentNumber.isEmpty()) return "請輸入學號"
+        val card = CardNumber.normalize(next.cardNumber) ?: return "請輸入卡號"
+        val saved = next.copy(cardNumber = card)
+        val others = rosterStore.roster.students.filter { it.id != saved.id }
+        if (others.any { it.studentNumber == saved.studentNumber }) return "學號已存在"
+        if (others.any { CardNumber.normalize(it.cardNumber) == card }) return "卡號已屬於其他學生"
+        val students = rosterStore.roster.students.toMutableList()
+        val index = students.indexOfFirst { it.id == saved.id }
+        if (index >= 0) students[index] = saved else students += saved
+        rosterStore.replace(SampleRoster(rosterStore.roster.schoolName, students))
+        publishRoster()
+        return null
+    }
+
+    fun deleteStudent(student: Student) {
+        val students = rosterStore.roster.students.filter { it.id != student.id }
+        rosterStore.replace(SampleRoster(rosterStore.roster.schoolName, students))
+        publishRoster()
+    }
+
+    fun setImportText(text: String) {
+        _uiState.update { it.copy(importText = text) }
+    }
+
+    fun setImportMode(mode: CsvImportMode) {
+        _uiState.update { it.copy(importMode = mode) }
+    }
+
+    fun previewImport() {
+        val preview = RosterCSV.parse(_uiState.value.importText, _uiState.value.students, _uiState.value.importMode)
+        _uiState.update { it.copy(importPreview = preview, staffPage = StaffPage.IMPORT) }
+        bumpStaffActivity()
+    }
+
+    fun applyImport() {
+        val preview = _uiState.value.importPreview ?: return
+        rosterStore.backup()
+        rosterStore.replace(RosterCSV.apply(preview, rosterStore.roster, _uiState.value.importMode))
+        publishRoster()
+        _uiState.update { it.copy(staffPage = StaffPage.HOME, importPreview = null, staffMessage = "已匯入 ${preview.validRows.size} 行") }
+    }
+
+    fun prepareExport(kind: ExportKind) {
+        val payload = if (kind == ExportKind.TODAY) {
+            RosterCSV.fileName("考勤") to RosterCSV.attendanceCsv(_uiState.value.students, store.recordsToday())
+        } else {
+            RosterCSV.fileName("名單") to RosterCSV.rosterCsv(_uiState.value.students)
+        }
+        _uiState.update { it.copy(exportKind = kind, exportName = payload.first, exportText = payload.second, staffPage = StaffPage.EXPORT) }
+        bumpStaffActivity()
     }
 
     fun submitRawCard(raw: String) {
-        if (_uiState.value.staffGate != StaffGate.LOCKED) return
-        val card = CardNumber.normalize(raw)
-        if (card == null) {
+        val state = _uiState.value
+        if (state.bindingCard) {
+            val card = CardNumber.normalize(raw)
+            if (card != null) {
+                _uiState.update { current ->
+                    current.copy(
+                        editor = current.editor?.copy(cardNumber = card),
+                        bindingCard = false,
+                        staffMessage = "已讀取卡號 $card",
+                    )
+                }
+            }
+            return
+        }
+        if (state.staffGate != StaffGate.LOCKED) return
+        val card = CardNumber.normalize(raw) ?: run {
             show(AttendanceDisplay.Invalid("請輸入卡號"))
             return
         }
         process(card)
     }
 
+    private fun publishRoster() {
+        val students = rosterStore.roster.students
+        _uiState.update {
+            it.copy(
+                students = students,
+                rosterCount = students.size,
+                arrivedCount = store.uniqueArrivedCountToday(),
+            )
+        }
+        bumpStaffActivity()
+    }
+
+    private fun studentsByCard(): Map<String, Student> {
+        return _uiState.value.students.mapNotNull { student ->
+            CardNumber.normalize(student.cardNumber)?.let { it to student }
+        }.toMap()
+    }
+
     private fun process(cardNumber: String, now: Long = System.currentTimeMillis()) {
-        val student = studentsByCard[cardNumber]
+        val student = studentsByCard()[cardNumber]
         if (student != null) {
             val first = store.firstSuccessToday(student.id, now)
             if (first != null) {
-                store.append(
-                    TapRecord(UUID.randomUUID().toString(), cardNumber, student.id, now, TapOutcome.DUPLICATE)
-                )
+                store.append(TapRecord(UUID.randomUUID().toString(), cardNumber, student.id, now, TapOutcome.DUPLICATE))
                 tone.startTone(ToneGenerator.TONE_PROP_NACK, 180)
                 show(AttendanceDisplay.Duplicate(student, first.timestampMillis))
             } else {
-                store.append(
-                    TapRecord(UUID.randomUUID().toString(), cardNumber, student.id, now, TapOutcome.SUCCESS)
-                )
+                store.append(TapRecord(UUID.randomUUID().toString(), cardNumber, student.id, now, TapOutcome.SUCCESS))
                 tone.startTone(ToneGenerator.TONE_PROP_ACK, 180)
                 show(AttendanceDisplay.Success(student, now))
             }
         } else {
-            store.append(
-                TapRecord(UUID.randomUUID().toString(), cardNumber, null, now, TapOutcome.UNKNOWN)
-            )
+            store.append(TapRecord(UUID.randomUUID().toString(), cardNumber, null, now, TapOutcome.UNKNOWN))
             tone.startTone(ToneGenerator.TONE_CDMA_ABBR_ALERT, 250)
             show(AttendanceDisplay.Unknown(cardNumber))
         }
-        _uiState.update {
-            it.copy(
-                arrivedCount = store.uniqueArrivedCountToday(now),
-                rosterCount = roster.students.size,
-            )
-        }
+        _uiState.update { it.copy(arrivedCount = store.uniqueArrivedCountToday(now), rosterCount = it.students.size) }
     }
 
     private fun show(display: AttendanceDisplay) {
@@ -181,13 +447,13 @@ class AttendanceViewModel(
     }
 
     class Factory(
-        private val roster: SampleRoster,
         private val store: AttendanceStore,
         private val settings: StaffSettingsStore,
+        private val rosterStore: RosterStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AttendanceViewModel(roster, store, settings) as T
+            return AttendanceViewModel(store, settings, rosterStore) as T
         }
     }
 }
