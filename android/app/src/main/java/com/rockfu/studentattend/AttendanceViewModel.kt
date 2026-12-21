@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+enum class StaffGate {
+    LOCKED,
+    PIN,
+    SETTINGS,
+}
+
 data class AttendanceUiState(
     val schoolName: String,
     val display: AttendanceDisplay = AttendanceDisplay.Idle,
@@ -20,11 +26,16 @@ data class AttendanceUiState(
     val rosterCount: Int = 0,
     val testCardNumber: String = "",
     val testFieldFocused: Boolean = false,
+    val staffGate: StaffGate = StaffGate.LOCKED,
+    val pinInput: String = "",
+    val pinError: String? = null,
+    val lateTime: String = StaffSettingsStore.DEFAULT_LATE_TIME,
 )
 
 class AttendanceViewModel(
     private val roster: SampleRoster,
     private val store: AttendanceStore,
+    private val settings: StaffSettingsStore,
     private val idleDelayMs: Long = 4_000L,
 ) : ViewModel() {
     private val studentsByCard = roster.students.mapNotNull { student ->
@@ -33,9 +44,10 @@ class AttendanceViewModel(
 
     private val _uiState = MutableStateFlow(
         AttendanceUiState(
-            schoolName = roster.schoolName,
+            schoolName = settings.schoolName(roster.schoolName),
             arrivedCount = store.uniqueArrivedCountToday(),
             rosterCount = roster.students.size,
+            lateTime = settings.lateTime,
         )
     )
     val uiState: StateFlow<AttendanceUiState> = _uiState
@@ -57,7 +69,63 @@ class AttendanceViewModel(
         submitRawCard(raw)
     }
 
+    fun openStaffPin() {
+        _uiState.update {
+            it.copy(staffGate = StaffGate.PIN, pinInput = "", pinError = null, testFieldFocused = false)
+        }
+    }
+
+    fun cancelStaffPin() {
+        _uiState.update { it.copy(staffGate = StaffGate.LOCKED, pinInput = "", pinError = null) }
+    }
+
+    fun appendPinDigit(digit: String) {
+        _uiState.update { state ->
+            if (state.pinInput.length >= 8) state else state.copy(pinInput = state.pinInput + digit, pinError = null)
+        }
+    }
+
+    fun submitStaffPin() {
+        val candidate = _uiState.value.pinInput
+        if (settings.matches(candidate)) {
+            _uiState.update {
+                it.copy(
+                    staffGate = StaffGate.SETTINGS,
+                    pinInput = "",
+                    pinError = null,
+                    arrivedCount = store.uniqueArrivedCountToday(),
+                    rosterCount = roster.students.size,
+                )
+            }
+        } else {
+            _uiState.update { it.copy(pinInput = "", pinError = "PIN 不正確") }
+        }
+    }
+
+    fun lockStaffSettings() {
+        _uiState.update {
+            it.copy(
+                staffGate = StaffGate.LOCKED,
+                pinInput = "",
+                pinError = null,
+                schoolName = settings.schoolName(roster.schoolName),
+                lateTime = settings.lateTime,
+            )
+        }
+    }
+
+    fun updateSchoolName(name: String) {
+        settings.setSchoolName(name)
+        _uiState.update { it.copy(schoolName = settings.schoolName(roster.schoolName)) }
+    }
+
+    fun updateLateTime(value: String) {
+        settings.setLateTime(value)
+        _uiState.update { it.copy(lateTime = settings.lateTime) }
+    }
+
     fun submitRawCard(raw: String) {
+        if (_uiState.value.staffGate != StaffGate.LOCKED) return
         val card = CardNumber.normalize(raw)
         if (card == null) {
             show(AttendanceDisplay.Invalid("請輸入卡號"))
@@ -115,10 +183,11 @@ class AttendanceViewModel(
     class Factory(
         private val roster: SampleRoster,
         private val store: AttendanceStore,
+        private val settings: StaffSettingsStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AttendanceViewModel(roster, store) as T
+            return AttendanceViewModel(roster, store, settings) as T
         }
     }
 }

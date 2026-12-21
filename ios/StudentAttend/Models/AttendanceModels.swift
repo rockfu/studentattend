@@ -21,3 +21,9 @@ enum AttendanceDisplay: Equatable {
     case unknown(cardNumber: String)
     case invalid(message: String)
 }
+
+enum StaffGate: Equatable {
+    case locked
+    case pin
+    case settings
+}

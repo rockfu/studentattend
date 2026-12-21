@@ -9,9 +9,14 @@ final class AttendanceViewModel: ObservableObject {
     @Published var schoolName: String = ""
     @Published var testCardNumber: String = ""
     @Published var isTestFieldFocused: Bool = false
+    @Published var staffGate: StaffGate = .locked
+    @Published var pinInput: String = ""
+    @Published var pinError: String?
+    @Published var lateTime: String = StaffSettingsStore.defaultLateTime
 
     let roster: SampleRoster
     private let store: AttendanceStore
+    private let settings: StaffSettingsStore
     private let studentsByCard: [String: Student]
     private var idleTask: Task<Void, Never>?
     private let idleDelayNanoseconds: UInt64
@@ -19,12 +24,15 @@ final class AttendanceViewModel: ObservableObject {
     init(
         roster: SampleRoster = SampleRosterLoader.load(),
         store: AttendanceStore = AttendanceStore(),
+        settings: StaffSettingsStore = StaffSettingsStore(),
         idleDelayNanoseconds: UInt64 = 4_000_000_000
     ) {
         self.roster = roster
         self.store = store
+        self.settings = settings
         self.idleDelayNanoseconds = idleDelayNanoseconds
-        self.schoolName = roster.schoolName
+        self.schoolName = settings.schoolName(fallback: roster.schoolName)
+        self.lateTime = settings.lateTime
         self.rosterCount = roster.students.count
         self.studentsByCard = Dictionary(
             uniqueKeysWithValues: roster.students.compactMap { student in
@@ -35,7 +43,55 @@ final class AttendanceViewModel: ObservableObject {
         refreshCounts()
     }
 
+    var isStaffAreaOpen: Bool {
+        staffGate != .locked
+    }
+
+    func openStaffPin() {
+        pinInput = ""
+        pinError = nil
+        staffGate = .pin
+        isTestFieldFocused = false
+    }
+
+    func cancelStaffPin() {
+        pinInput = ""
+        pinError = nil
+        staffGate = .locked
+    }
+
+    func submitStaffPin() {
+        if settings.matches(pin: pinInput) {
+            pinInput = ""
+            pinError = nil
+            staffGate = .settings
+            refreshCounts()
+        } else {
+            pinInput = ""
+            pinError = "PIN 不正確"
+        }
+    }
+
+    func lockStaffSettings() {
+        pinInput = ""
+        pinError = nil
+        staffGate = .locked
+        schoolName = settings.schoolName(fallback: roster.schoolName)
+        lateTime = settings.lateTime
+    }
+
+    func updateSchoolName(_ name: String) {
+        settings.setSchoolName(name)
+        schoolName = settings.schoolName(fallback: roster.schoolName)
+    }
+
+    func updateLateTime(_ value: String) {
+        settings.setLateTime(value)
+        lateTime = settings.lateTime
+    }
+
     func submitRawCard(_ raw: String) {
+        guard staffGate == .locked else { return }
         guard let card = CardNumber.normalize(raw) else {
             show(.invalid(message: "請輸入卡號"))
             return

@@ -23,13 +23,32 @@ struct AttendanceView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 12)
 
-                HIDCaptureField(isActive: !testFieldFocused) { card in
+                HIDCaptureField(isActive: !testFieldFocused && !viewModel.isStaffAreaOpen) { card in
                     viewModel.submitRawCard(card)
                 }
                 .frame(width: 0, height: 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+
+                if viewModel.staffGate == .pin {
+                    StaffPinView(
+                        pin: $viewModel.pinInput,
+                        errorMessage: viewModel.pinError,
+                        onSubmit: viewModel.submitStaffPin,
+                        onCancel: viewModel.cancelStaffPin
+                    )
+                }
             }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { viewModel.staffGate == .settings },
+            set: { presented in
+                if !presented {
+                    viewModel.lockStaffSettings()
+                }
+            }
+        )) {
+            StaffSettingsView(viewModel: viewModel)
         }
     }
 
@@ -39,6 +58,10 @@ struct AttendanceView: View {
                 Text(viewModel.schoolName)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("staff-settings-entry")
+                    .onLongPressGesture(minimumDuration: 1.2) {
+                        viewModel.openStaffPin()
+                    }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(Self.hongKongDate.string(from: context.date))

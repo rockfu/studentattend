@@ -17,6 +17,7 @@ class MainActivity : ComponentActivity() {
         AttendanceViewModel.Factory(
             roster = SampleRosterLoader.load(this),
             store = AttendanceStore.from(this),
+            settings = StaffSettingsStore.from(this),
         )
     }
 
@@ -33,18 +34,34 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsState()
             MaterialTheme {
-                AttendanceScreen(
-                    state = state,
-                    onTestCardNumberChange = viewModel::onTestCardNumberChange,
-                    onTestFieldFocusChanged = viewModel::onTestFieldFocusChanged,
-                    onSubmitTestField = viewModel::submitTestField,
-                )
+                when (state.staffGate) {
+                    StaffGate.PIN -> StaffPinScreen(
+                        pin = state.pinInput,
+                        errorMessage = state.pinError,
+                        onDigit = viewModel::appendPinDigit,
+                        onSubmit = viewModel::submitStaffPin,
+                        onCancel = viewModel::cancelStaffPin,
+                    )
+                    StaffGate.SETTINGS -> StaffSettingsScreen(
+                        state = state,
+                        onSchoolNameChange = viewModel::updateSchoolName,
+                        onLateTimeChange = viewModel::updateLateTime,
+                        onLeave = viewModel::lockStaffSettings,
+                    )
+                    StaffGate.LOCKED -> AttendanceScreen(
+                        state = state,
+                        onTestCardNumberChange = viewModel::onTestCardNumberChange,
+                        onTestFieldFocusChanged = viewModel::onTestFieldFocusChanged,
+                        onSubmitTestField = viewModel::submitTestField,
+                        onOpenStaffSettings = viewModel::openStaffPin,
+                    )
+                }
             }
         }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (viewModel.uiState.value.testFieldFocused) {
+        if (viewModel.uiState.value.testFieldFocused || viewModel.uiState.value.staffGate != StaffGate.LOCKED) {
             return super.dispatchKeyEvent(event)
         }
         if (event.action == KeyEvent.ACTION_DOWN) {

@@ -1,7 +1,9 @@
 package com.rockfu.studentattend
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +64,7 @@ fun AttendanceScreen(
     onTestCardNumberChange: (String) -> Unit,
     onTestFieldFocusChanged: (Boolean) -> Unit,
     onSubmitTestField: () -> Unit,
+    onOpenStaffSettings: () -> Unit,
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -78,7 +81,7 @@ fun AttendanceScreen(
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Header(schoolName = state.schoolName, nowMillis = now)
+            Header(schoolName = state.schoolName, nowMillis = now, onOpenStaffSettings = onOpenStaffSettings)
             Spacer(Modifier.height(12.dp))
             Box(
                 modifier = Modifier
@@ -116,10 +119,20 @@ fun AttendanceScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Header(schoolName: String, nowMillis: Long) {
+private fun Header(schoolName: String, nowMillis: Long, onOpenStaffSettings: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(schoolName, color = Color.Gray, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            schoolName,
+            color = Color.Gray,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.combinedClickable(
+                onClick = {},
+                onLongClick = onOpenStaffSettings,
+            ),
+        )
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
             Text(formatDate(nowMillis), color = Color.Gray, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
