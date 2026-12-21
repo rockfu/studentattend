@@ -24,6 +24,8 @@ final class AttendanceViewModel: ObservableObject {
     @Published var bindingCard: Bool = false
     @Published var boundCardNumber: String = ""
     @Published var staffMessage: String?
+    @Published var drivePhotoLink: String = ""
+    @Published var isImportingDrivePhotos = false
 
     let seedRoster: SampleRoster
     private let store: AttendanceStore
@@ -57,6 +59,7 @@ final class AttendanceViewModel: ObservableObject {
         self.idleLockSeconds = settings.idleLockSeconds
         self.photoRule = settings.photoRule
         self.deviceName = settings.deviceName
+        self.drivePhotoLink = settings.drivePhotoLink
         self.students = self.rosterStore.roster.students
         refreshCounts()
     }
@@ -75,6 +78,14 @@ final class AttendanceViewModel: ObservableObject {
         pinError = nil
         staffGate = .pin
         isTestFieldFocused = false
+    }
+
+    func openStaffSettings() {
+        pinInput = ""
+        pinError = nil
+        staffGate = .settings
+        isTestFieldFocused = false
+        bumpStaffActivity()
     }
 
     func cancelStaffPin() {
@@ -111,6 +122,7 @@ final class AttendanceViewModel: ObservableObject {
         idleLockSeconds = settings.idleLockSeconds
         photoRule = settings.photoRule
         deviceName = settings.deviceName
+        drivePhotoLink = settings.drivePhotoLink
     }
 
     func bumpStaffActivity() {
@@ -152,6 +164,55 @@ final class AttendanceViewModel: ObservableObject {
         settings.setDeviceName(value)
         deviceName = settings.deviceName
         bumpStaffActivity()
+    }
+
+    func updateDrivePhotoLink(_ value: String) {
+        settings.setDrivePhotoLink(value)
+        drivePhotoLink = settings.drivePhotoLink
+        bumpStaffActivity()
+    }
+
+    func importDrivePhotos() async -> String {
+        isImportingDrivePhotos = true
+        defer { isImportingDrivePhotos = false }
+        do {
+            let files = try await DrivePhotoImport.files(from: drivePhotoLink)
+            let result = importPhotos(files: files)
+            if result.matched == 0 && result.unmatched.isEmpty {
+                return "這個連結沒有相片。"
+            }
+            if result.unmatched.isEmpty {
+                return "已從 Google Drive 配對 \(result.matched) 張相片。"
+            }
+            return "已配對 \(result.matched) 張。未配對：\(result.unmatched.joined(separator: "、"))"
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func isPresentToday(_ student: Student, now: Date = Date()) -> Bool {
+        arrivedStudentIds(now: now).contains(student.id)
+    }
+
+    func markPresent(_ student: Student, now: Date = Date()) {
+        guard !isPresentToday(student, now: now) else { return }
+        store.append(
+            TapRecord(
+                id: UUID(),
+                cardNumber: student.cardNumber,
+                studentId: student.id,
+                timestamp: now,
+                outcome: .success
+            )
+        )
+        refreshCounts(now: now)
+        auditStore.append(action: "manual-present", detail: "\(student.chineseName) \(student.className)")
+    }
+
+    func cancelAttendance(_ student: Student, now: Date = Date()) {
+        store.removeTodayAttendance(studentId: student.id, now: now)
+        refreshCounts(now: now)
+        auditStore.append(action: "cancel-present", detail: "\(student.chineseName) \(student.className)")
     }
 
     func requiresPin(for action: StaffProtectedAction) -> Bool {

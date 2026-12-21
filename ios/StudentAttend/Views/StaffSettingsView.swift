@@ -8,6 +8,7 @@ struct StaffSettingsView: View {
     @State private var lateTimeDraft = Date()
     @State private var photoRuleDraft = ""
     @State private var deviceNameDraft = ""
+    @State private var drivePhotoLinkDraft = ""
     @State private var showImporter = false
     @State private var showPhotoImporter = false
     @State private var importMode: CsvImportMode = .upsert
@@ -53,6 +54,23 @@ struct StaffSettingsView: View {
                     }
                     .accessibilityIdentifier("settings-import-photos")
                     Text("選擇 ZIP，按相片檔名規則配對")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    TextField("Google Drive 相片連結", text: $drivePhotoLinkDraft)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("settings-drive-link")
+                    Button(viewModel.isImportingDrivePhotos ? "正在讀取 Drive…" : "從 Google Drive 載入相片") {
+                        viewModel.requestProtectedAction(.importData) {
+                            viewModel.updateDrivePhotoLink(drivePhotoLinkDraft)
+                            Task {
+                                photoImportSummary = await viewModel.importDrivePhotos()
+                            }
+                        }
+                    }
+                    .disabled(viewModel.isImportingDrivePhotos)
+                    .accessibilityIdentifier("settings-import-drive")
+                    Text("可貼上公開相片或資料夾連結。私人檔案讀不到時，請改用 ZIP。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     NavigationLink("匯出今日考勤") {
@@ -108,6 +126,7 @@ struct StaffSettingsView: View {
                 lateTimeDraft = Self.date(from: viewModel.lateTime)
                 photoRuleDraft = viewModel.photoRule
                 deviceNameDraft = viewModel.deviceName
+                drivePhotoLinkDraft = viewModel.drivePhotoLink
                 viewModel.bumpStaffActivity()
             }
             .onDisappear { save() }
@@ -167,6 +186,7 @@ struct StaffSettingsView: View {
         viewModel.updateLateTime(Self.timeString(from: lateTimeDraft))
         viewModel.updatePhotoRule(photoRuleDraft)
         viewModel.updateDeviceName(deviceNameDraft)
+        viewModel.updateDrivePhotoLink(drivePhotoLinkDraft)
     }
 
     private func loadSpreadsheet(_ url: URL) {
@@ -548,30 +568,38 @@ struct ClassStatisticsView: View {
 
     var body: some View {
         let stats = viewModel.classStatistics()
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                ForEach(stats.grades) { grade in
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(grade.title)
-                            .font(.title2.weight(.bold))
-                        ForEach(grade.classes) { item in
-                            ClassStatCard(stat: item)
+        GeometryReader { proxy in
+            let columns = proxy.size.width >= 900 ? 5 : 4
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(stats.grades) { grade in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(grade.title)
+                                .font(.headline.weight(.bold))
+                            LazyVGrid(
+                                columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns),
+                                spacing: 8
+                            ) {
+                                ForEach(grade.classes) { item in
+                                    ClassStatCard(stat: item)
+                                }
+                            }
                         }
                     }
-                }
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("全校")
-                        .font(.title2.weight(.bold))
-                    HStack(spacing: 12) {
-                        StatTile(title: "到校", value: stats.present, color: Color(red: 0.16, green: 0.55, blue: 0.32))
-                        StatTile(title: "未到", value: stats.absent, color: Color(red: 0.75, green: 0.28, blue: 0.24))
-                        StatTile(title: "全校", value: stats.total, color: Color(red: 0.12, green: 0.18, blue: 0.28))
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("全校")
+                            .font(.headline.weight(.bold))
+                        HStack(spacing: 8) {
+                            StatTile(title: "到校", value: stats.present, color: Color(red: 0.16, green: 0.55, blue: 0.32))
+                            StatTile(title: "未到", value: stats.absent, color: Color(red: 0.75, green: 0.28, blue: 0.24))
+                            StatTile(title: "全校", value: stats.total, color: Color(red: 0.12, green: 0.18, blue: 0.28))
+                        }
                     }
+                    .accessibilityIdentifier("school-stats-total")
                 }
-                .accessibilityIdentifier("school-stats-total")
+                .padding(16)
             }
-            .padding(20)
         }
         .background(Color(red: 0.93, green: 0.96, blue: 0.98))
         .navigationTitle("今日統計")
@@ -584,27 +612,28 @@ private struct ClassStatCard: View {
     let stat: ClassAttendanceStat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(stat.className)
-                    .font(.title3.weight(.semibold))
-                Spacer()
-                Text("全班 \(stat.total)")
+                    .font(.headline.weight(.semibold))
+                Spacer(minLength: 4)
+                Text("\(stat.total)")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            ProgressView(value: stat.total == 0 ? 0 : Double(stat.present) / Double(stat.total))
-                .tint(Color(red: 0.16, green: 0.55, blue: 0.32))
-            HStack {
-                Text("到校 \(stat.present)")
+            HStack(spacing: 6) {
+                Text("到 \(stat.present)")
                     .foregroundStyle(Color(red: 0.16, green: 0.55, blue: 0.32))
-                Spacer()
-                Text("未到 \(stat.absent)")
+                Spacer(minLength: 4)
+                Text("未 \(stat.absent)")
                     .foregroundStyle(Color(red: 0.75, green: 0.28, blue: 0.24))
             }
-            .font(.headline)
+            .font(.subheadline.weight(.semibold))
         }
-        .padding(16)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(stat.className) 到校 \(stat.present) 未到 \(stat.absent) 全班 \(stat.total)")
     }
@@ -620,11 +649,11 @@ private struct StatTile: View {
             Text(title)
                 .font(.headline)
             Text("\(value)")
-                .font(.system(size: 36, weight: .bold, design: .rounded))
+                .font(.system(size: 28, weight: .bold, design: .rounded))
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+        .padding(.vertical, 10)
         .background(color, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }

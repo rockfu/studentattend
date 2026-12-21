@@ -23,10 +23,12 @@
 		66A568CB3459D7905932D5F7 /* Student.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FA36B0B39165A1D1EC3CF5B /* Student.swift */; };
 		6EDCF46A6E43C1DC398BAA6A /* StaffPinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C76F2FD66829BE24AD5F1C7 /* StaffPinView.swift */; };
 		78D3FD20EAB4F13F2982B316 /* AttendanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85F193C023FCC81E43090AB /* AttendanceStore.swift */; };
+		7E5006A334BAEE14008D3487 /* DrivePhotoImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */; };
 		800B1138DDD33CEA1C2174AD /* StaffSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6806C58B642C11C0D593B20 /* StaffSettingsStore.swift */; };
 		867A56703F2BBB7326E271A2 /* AttendanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */; };
 		9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */; };
 		A1E96196E0B6001169148EDE /* ImportExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38332B9F8E5CF3BFAF887C98 /* ImportExportTests.swift */; };
+		A82F980CDCA41E7E93D87975 /* PhoneAttendanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FFE77EAFCA08CF7CEBC76B /* PhoneAttendanceView.swift */; };
 		B0E0F8F7B13958E409F878F6 /* AttendanceFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */; };
 		B4A6221C24F49A598A149A0E /* CardNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8587599BFCB81788EE37D850 /* CardNumber.swift */; };
 		BA7C45BE4CF4CD2442A0CF4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB56C6E14B00A3D827CC772D /* Assets.xcassets */; };
@@ -73,7 +75,9 @@
 		BB56C6E14B00A3D827CC772D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D067C77730675484DC53C6B9 /* StaffSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffSettingsTests.swift; sourceTree = "<group>"; };
 		D6806C58B642C11C0D593B20 /* StaffSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffSettingsStore.swift; sourceTree = "<group>"; };
+		DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrivePhotoImport.swift; sourceTree = "<group>"; };
 		DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "sample-roster.json"; sourceTree = "<group>"; };
+		E2FFE77EAFCA08CF7CEBC76B /* PhoneAttendanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneAttendanceView.swift; sourceTree = "<group>"; };
 		E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentPhotoPlaceholder.swift; sourceTree = "<group>"; };
 		EAD879F548A2A82F9C5B6CDE /* RosterCSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterCSV.swift; sourceTree = "<group>"; };
 		EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackPlayer.swift; sourceTree = "<group>"; };
@@ -87,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				8587599BFCB81788EE37D850 /* CardNumber.swift */,
+				DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */,
 				EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */,
 				EAD879F548A2A82F9C5B6CDE /* RosterCSV.swift */,
 				47627A2C090A288C74E32EA3 /* SpreadsheetImport.swift */,
@@ -100,6 +105,7 @@
 			children = (
 				22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */,
 				434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */,
+				E2FFE77EAFCA08CF7CEBC76B /* PhoneAttendanceView.swift */,
 				0C76F2FD66829BE24AD5F1C7 /* StaffPinView.swift */,
 				F63098095EA48A8DA45A124E /* StaffSettingsView.swift */,
 				E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */,
@@ -270,8 +276,10 @@
 				EFA0A6FA0FF62D01147FAB64 /* AuditStore.swift in Sources */,
 				B4A6221C24F49A598A149A0E /* CardNumber.swift in Sources */,
 				C37FD783B3AC7B5407BF2A7D /* ClassStatistics.swift in Sources */,
+				7E5006A334BAEE14008D3487 /* DrivePhotoImport.swift in Sources */,
 				2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */,
 				9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */,
+				A82F980CDCA41E7E93D87975 /* PhoneAttendanceView.swift in Sources */,
 				C7CD24093D6112E7FA360127 /* PhotoStore.swift in Sources */,
 				3BCB86EB84F3F073DD195CE8 /* RosterCSV.swift in Sources */,
 				50B99B12F06CBAEF75B782CB /* RosterStore.swift in Sources */,
@@ -371,7 +379,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -407,6 +415,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -418,7 +427,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -475,7 +484,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -494,6 +503,7 @@
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -505,7 +515,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};

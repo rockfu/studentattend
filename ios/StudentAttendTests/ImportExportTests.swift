@@ -112,6 +112,44 @@ final class ImportExportTests: XCTestCase {
         XCTAssertEqual(stats.total, 4)
     }
 
+    func testDriveLinkParsingAndManualAttendanceCancel() {
+        XCTAssertEqual(
+            DrivePhotoImport.fileId(in: "https://drive.google.com/file/d/1cEQzit9l-dQpnwChlL-BjofGk8PW4IfM/view"),
+            "1cEQzit9l-dQpnwChlL-BjofGk8PW4IfM"
+        )
+        XCTAssertEqual(
+            DrivePhotoImport.folderId(in: "https://drive.google.com/drive/folders/1DfWlpuqrReAY6wPf66knZaQd4mJIdk0i"),
+            "1DfWlpuqrReAY6wPf66knZaQd4mJIdk0i"
+        )
+
+        let roster = SampleRoster(
+            schoolName: "示範學校",
+            students: [
+                Student(id: "S007", studentNumber: "TEST001", chineseName: "測試卡", englishName: "Test Card", className: "測試", cardNumber: "0007679246")
+            ]
+        )
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let viewModel = AttendanceViewModel(
+            roster: roster,
+            store: AttendanceStore(fileURL: folder.appendingPathComponent("taps.json")),
+            settings: StaffSettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString)!),
+            rosterStore: RosterStore(seed: roster, fileURL: folder.appendingPathComponent("roster.json")),
+            photoStore: PhotoStore(folder: folder.appendingPathComponent("photos", isDirectory: true)),
+            auditStore: AuditStore(fileURL: folder.appendingPathComponent("audit.json")),
+            idleDelayNanoseconds: 60_000_000_000
+        )
+        viewModel.markPresent(roster.students[0])
+        XCTAssertEqual(viewModel.arrivedCount, 1)
+        XCTAssertTrue(viewModel.isPresentToday(roster.students[0]))
+        viewModel.cancelAttendance(roster.students[0])
+        XCTAssertEqual(viewModel.arrivedCount, 0)
+        XCTAssertFalse(viewModel.isPresentToday(roster.students[0]))
+        viewModel.submitRawCard("0007679246")
+        guard case .success = viewModel.display else {
+            return XCTFail("card flow should still work after manual cancel")
+        }
+    }
+
     private func deflatedArchive(files: [(String, Data)]) throws -> Data {
         var local = Data()
         var central = Data()

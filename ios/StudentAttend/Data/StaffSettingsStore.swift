@@ -30,6 +30,7 @@ final class StaffSettingsStore {
     private let idleKey = "staff.idleLockSeconds"
     private let photoRuleKey = "staff.photoRule"
     private let deviceNameKey = "staff.deviceName"
+    private let drivePhotoLinkKey = "staff.drivePhotoLink"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -86,6 +87,14 @@ final class StaffSettingsStore {
 
     func setDeviceName(_ value: String) {
         defaults.set(value.trimmingCharacters(in: .whitespacesAndNewlines), forKey: deviceNameKey)
+    }
+
+    var drivePhotoLink: String {
+        defaults.string(forKey: drivePhotoLinkKey) ?? ""
+    }
+
+    func setDrivePhotoLink(_ value: String) {
+        defaults.set(value.trimmingCharacters(in: .whitespacesAndNewlines), forKey: drivePhotoLinkKey)
     }
 
     func requiresPin(for action: StaffProtectedAction) -> Bool {

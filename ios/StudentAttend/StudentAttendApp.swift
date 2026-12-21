@@ -4,7 +4,7 @@ import SwiftUI
 struct StudentAttendApp: App {
     var body: some Scene {
         WindowGroup {
-            AttendanceView()
+            RootAttendanceView()
                 .preferredColorScheme(.light)
                 .statusBarHidden(true)
                 .persistentSystemOverlays(.hidden)

@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -371,34 +370,36 @@ private fun ClassStatisticsScreen(viewModel: AttendanceViewModel) {
         }
         Spacer(Modifier.height(16.dp))
         stats.grades.forEach { grade ->
-            Text(grade.title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+            Text(grade.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = StaffInk)
             Spacer(Modifier.height(8.dp))
-            grade.classes.forEach { item ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White)
-                        .padding(16.dp),
-                ) {
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(item.className, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = StaffInk)
-                        Spacer(Modifier.weight(1f))
-                        Text("全班 ${item.total}", color = Color.Gray)
+            grade.classes.chunked(4).forEach { rowItems ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowItems.forEach { item ->
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White)
+                                .padding(10.dp),
+                        ) {
+                            Row(Modifier.fillMaxWidth()) {
+                                Text(item.className, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = StaffInk)
+                                Spacer(Modifier.weight(1f))
+                                Text("${item.total}", color = Color.Gray, fontSize = 12.sp)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            Row(Modifier.fillMaxWidth()) {
+                                Text("到 ${item.present}", color = Color(0xFF2A8C52), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Spacer(Modifier.weight(1f))
+                                Text("未 ${item.absent}", color = Color(0xFFC0473D), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { if (item.total == 0) 0f else item.present.toFloat() / item.total.toFloat() },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Row(Modifier.fillMaxWidth()) {
-                        Text("到校 ${item.present}", color = Color(0xFF2A8C52), fontWeight = FontWeight.Bold)
+                    repeat(4 - rowItems.size) {
                         Spacer(Modifier.weight(1f))
-                        Text("未到 ${item.absent}", color = Color(0xFFC0473D), fontWeight = FontWeight.Bold)
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
             }
             Spacer(Modifier.height(8.dp))
         }

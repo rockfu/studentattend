@@ -44,6 +44,13 @@ final class AttendanceStore {
         return record
     }
 
+    func removeTodayAttendance(studentId: String, now: Date = Date()) {
+        records.removeAll { record in
+            calendar.isDate(record.timestamp, inSameDayAs: now) && record.studentId == studentId
+        }
+        persist()
+    }
+
     private func persist() {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
