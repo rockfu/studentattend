@@ -21,6 +21,7 @@ enum class StaffGate {
 
 enum class StaffPage {
     HOME,
+    STATS,
     STUDENTS,
     EDITOR,
     IMPORT,
@@ -67,6 +68,7 @@ class AttendanceViewModel(
     private val store: AttendanceStore,
     private val settings: StaffSettingsStore,
     private val rosterStore: RosterStore,
+    private val photoDir: java.io.File,
     private val idleDelayMs: Long = 4_000L,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
@@ -338,18 +340,54 @@ class AttendanceViewModel(
         publishRoster()
     }
 
-    fun setImportText(text: String) {
-        _uiState.update { it.copy(importText = text) }
-    }
-
     fun setImportMode(mode: CsvImportMode) {
         _uiState.update { it.copy(importMode = mode) }
     }
 
-    fun previewImport() {
-        val preview = RosterCSV.parse(_uiState.value.importText, _uiState.value.students, _uiState.value.importMode)
-        _uiState.update { it.copy(importPreview = preview, staffPage = StaffPage.IMPORT) }
+    fun previewImportText(text: String) {
+        val preview = RosterCSV.parse(text, _uiState.value.students, _uiState.value.importMode)
+        _uiState.update { it.copy(importText = text, importPreview = preview, staffPage = StaffPage.IMPORT, staffMessage = null) }
         bumpStaffActivity()
+    }
+
+    fun showStaffMessage(message: String) {
+        _uiState.update { it.copy(staffMessage = message) }
+        bumpStaffActivity()
+    }
+
+    fun importPhotoFiles(files: List<Pair<String, ByteArray>>) {
+        photoDir.mkdirs()
+        var matched = 0
+        val unmatched = mutableListOf<String>()
+        val students = rosterStore.roster.students.toMutableList()
+        files.forEach { (name, data) ->
+            val index = students.indexOfFirst {
+                PhotoFileName.expectedName(_uiState.value.photoRule, it).equals(name, ignoreCase = true)
+            }
+            if (index >= 0) {
+                val fileName = "${students[index].id}.jpg"
+                java.io.File(photoDir, fileName).writeBytes(data)
+                students[index] = students[index].copy(photoFileName = fileName)
+                matched += 1
+            } else {
+                unmatched += name
+            }
+        }
+        rosterStore.replace(SampleRoster(rosterStore.roster.schoolName, students))
+        publishRoster()
+        val summary = if (files.isEmpty()) {
+            "ZIP 入面沒有相片。"
+        } else if (unmatched.isEmpty()) {
+            "已配對 $matched 張相片。"
+        } else {
+            "已配對 $matched 張。未配對：${unmatched.joinToString("、")}"
+        }
+        _uiState.update { it.copy(staffMessage = summary) }
+        bumpStaffActivity()
+    }
+
+    fun classStatistics(): SchoolAttendanceStat {
+        return ClassStatistics.build(_uiState.value.students, store.arrivedStudentIds())
     }
 
     fun applyImport() {
@@ -450,10 +488,11 @@ class AttendanceViewModel(
         private val store: AttendanceStore,
         private val settings: StaffSettingsStore,
         private val rosterStore: RosterStore,
+        private val photoDir: java.io.File,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return AttendanceViewModel(store, settings, rosterStore) as T
+            return AttendanceViewModel(store, settings, rosterStore, photoDir) as T
         }
     }
 }

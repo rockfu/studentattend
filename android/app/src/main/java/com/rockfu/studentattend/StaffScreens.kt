@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -98,7 +99,12 @@ fun StaffPinScreen(
 }
 
 @Composable
-fun StaffSettingsScreen(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+fun StaffSettingsScreen(
+    state: AttendanceUiState,
+    viewModel: AttendanceViewModel,
+    onPickRosterFile: () -> Unit,
+    onPickPhotoZip: () -> Unit,
+) {
     if (state.pendingAction != null) {
         StaffPinScreen(
             pin = state.actionPin,
@@ -110,7 +116,8 @@ fun StaffSettingsScreen(state: AttendanceUiState, viewModel: AttendanceViewModel
         return
     }
     when (state.staffPage) {
-        StaffPage.HOME -> StaffHome(state, viewModel)
+        StaffPage.HOME -> StaffHome(state, viewModel, onPickRosterFile, onPickPhotoZip)
+        StaffPage.STATS -> ClassStatisticsScreen(viewModel)
         StaffPage.STUDENTS -> StudentListScreen(state, viewModel)
         StaffPage.EDITOR -> StudentEditorScreen(state, viewModel)
         StaffPage.IMPORT -> ImportPreviewScreen(state, viewModel)
@@ -120,7 +127,12 @@ fun StaffSettingsScreen(state: AttendanceUiState, viewModel: AttendanceViewModel
 }
 
 @Composable
-private fun StaffHome(state: AttendanceUiState, viewModel: AttendanceViewModel) {
+private fun StaffHome(
+    state: AttendanceUiState,
+    viewModel: AttendanceViewModel,
+    onPickRosterFile: () -> Unit,
+    onPickPhotoZip: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -135,10 +147,7 @@ private fun StaffHome(state: AttendanceUiState, viewModel: AttendanceViewModel) 
         }
         Spacer(Modifier.height(20.dp))
         SettingsCard("今日統計") {
-            StatLine("今日到校", "${state.arrivedCount}")
-            StatLine("全校人數", "${state.rosterCount}")
-            StatLine("未到", "${(state.rosterCount - state.arrivedCount).coerceAtLeast(0)}")
-            StatLine("出席率", attendanceRate(state.arrivedCount, state.rosterCount))
+            PlaceholderButton("查看各班統計") { viewModel.openPage(StaffPage.STATS) }
         }
         Spacer(Modifier.height(16.dp))
         SettingsCard("學生") {
@@ -152,22 +161,20 @@ private fun StaffHome(state: AttendanceUiState, viewModel: AttendanceViewModel) 
                     Text(if (state.importMode == mode) "已選 ${mode.title}" else mode.title)
                 }
             }
-            OutlinedTextField(
-                value = state.importText,
-                onValueChange = viewModel::setImportText,
-                label = { Text("貼上學生 CSV") },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            PlaceholderButton("預覽匯入") {
-                viewModel.requestProtected(StaffProtectedAction.IMPORT) { viewModel.previewImport() }
+            PlaceholderButton("匯入學生名單") {
+                viewModel.requestProtected(StaffProtectedAction.IMPORT, onPickRosterFile)
             }
+            Text("選擇 Excel 或 CSV 檔", color = Color.Gray)
+            PlaceholderButton("匯入相片") {
+                viewModel.requestProtected(StaffProtectedAction.IMPORT, onPickPhotoZip)
+            }
+            Text("選擇 ZIP，按相片檔名規則配對", color = Color.Gray)
             PlaceholderButton("匯出今日考勤") {
                 viewModel.requestProtected(StaffProtectedAction.EXPORT) { viewModel.prepareExport(ExportKind.TODAY) }
             }
             PlaceholderButton("匯出學生名單") {
                 viewModel.requestProtected(StaffProtectedAction.EXPORT) { viewModel.prepareExport(ExportKind.ROSTER) }
             }
-            Text("相片 ZIP 配對未做。可在學生編輯時綁定相片檔名規則。", color = Color.Gray)
             if (state.staffMessage != null) {
                 Text(state.staffMessage, color = Color.Gray, modifier = Modifier.padding(top = 8.dp))
             }
@@ -347,7 +354,74 @@ private fun PlaceholderButton(label: String, onClick: () -> Unit) {
     }
 }
 
-private fun attendanceRate(arrived: Int, roster: Int): String {
-    if (roster <= 0) return "0%"
-    return "${(arrived * 100) / roster}%"
+@Composable
+private fun ClassStatisticsScreen(viewModel: AttendanceViewModel) {
+    val stats = viewModel.classStatistics()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFEDF4FA))
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
+            Spacer(Modifier.width(12.dp))
+            Text("今日統計", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+        }
+        Spacer(Modifier.height(16.dp))
+        stats.grades.forEach { grade ->
+            Text(grade.title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+            Spacer(Modifier.height(8.dp))
+            grade.classes.forEach { item ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .padding(16.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(item.className, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = StaffInk)
+                        Spacer(Modifier.weight(1f))
+                        Text("全班 ${item.total}", color = Color.Gray)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { if (item.total == 0) 0f else item.present.toFloat() / item.total.toFloat() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth()) {
+                        Text("到校 ${item.present}", color = Color(0xFF2A8C52), fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.weight(1f))
+                        Text("未到 ${item.absent}", color = Color(0xFFC0473D), fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        Text("全校", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = StaffInk)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SchoolTotalTile("到校", stats.present, Color(0xFF2A8C52), Modifier.weight(1f))
+            SchoolTotalTile("未到", stats.absent, Color(0xFFC0473D), Modifier.weight(1f))
+            SchoolTotalTile("全校", stats.total, StaffInk, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun SchoolTotalTile(title: String, value: Int, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(color)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(title, color = Color.White, fontSize = 16.sp)
+        Text("$value", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+    }
 }

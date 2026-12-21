@@ -28,4 +28,19 @@ class RosterCsvTest {
         )
         assertTrue(csv.contains("0007679246"))
     }
+
+    @Test
+    fun classStatisticsGroupByGradeThenClass() {
+        val students = listOf(
+            Student("S001", "2026001", "陳大文", "Chan Tai Man", "1A", "1000000001"),
+            Student("S002", "2026002", "李小明", "Lee Siu Ming", "1A", "1000000002"),
+            Student("S007", "TEST001", "測試卡", "Test Card", "測試", "0007679246"),
+        )
+        val stats = ClassStatistics.build(students, setOf("S001", "S007"))
+        assertEquals(listOf("1年級", "其他"), stats.grades.map { it.title })
+        assertEquals(1, stats.grades[0].classes[0].present)
+        assertEquals(1, stats.grades[0].classes[0].absent)
+        assertEquals(2, stats.present)
+        assertEquals(1, stats.absent)
+    }
 }

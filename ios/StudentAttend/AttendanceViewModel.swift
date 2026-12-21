@@ -320,6 +320,27 @@ final class AttendanceViewModel: ObservableObject {
         RosterCSV.parse(text, existing: students, mode: mode)
     }
 
+    func previewSpreadsheet(at url: URL, mode: CsvImportMode) throws -> CsvPreview {
+        let text = try SpreadsheetImport.csvText(from: url)
+        return previewCSV(text, mode: mode)
+    }
+
+    func importPhotoZip(at url: URL) throws -> (matched: Int, unmatched: [String]) {
+        let files = try SpreadsheetImport.photoFiles(fromZip: url)
+        return importPhotos(files: files)
+    }
+
+    func arrivedStudentIds(now: Date = Date()) -> Set<String> {
+        Set(store.recordsToday(now: now).compactMap { record -> String? in
+            guard record.outcome == .success || record.outcome == .duplicate else { return nil }
+            return record.studentId
+        })
+    }
+
+    func classStatistics(now: Date = Date()) -> SchoolAttendanceStat {
+        ClassStatistics.build(students: students, arrivedIds: arrivedStudentIds(now: now))
+    }
+
     func applyCSV(_ preview: CsvPreview, mode: CsvImportMode) {
         rosterStore.backup()
         var next = RosterCSV.apply(preview, to: rosterStore.roster, mode: mode)

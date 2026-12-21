@@ -24,11 +24,14 @@ class AttendanceStore(
     fun recordsToday(nowMillis: Long = System.currentTimeMillis()): List<TapRecord> = recordsTodayInternal(nowMillis)
 
     fun uniqueArrivedCountToday(nowMillis: Long = System.currentTimeMillis()): Int {
+        return arrivedStudentIds(nowMillis).size
+    }
+
+    fun arrivedStudentIds(nowMillis: Long = System.currentTimeMillis()): Set<String> {
         return recordsTodayInternal(nowMillis)
             .filter { it.outcome == TapOutcome.SUCCESS || it.outcome == TapOutcome.DUPLICATE }
             .mapNotNull { it.studentId }
             .toSet()
-            .size
     }
 
     fun append(record: TapRecord) {

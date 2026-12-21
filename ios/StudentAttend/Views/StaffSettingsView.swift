@@ -12,17 +12,17 @@ struct StaffSettingsView: View {
     @State private var showPhotoImporter = false
     @State private var importMode: CsvImportMode = .upsert
     @State private var csvPreview: CsvPreview?
-    @State private var csvText = ""
     @State private var photoImportSummary: String?
+    @State private var importError: String?
 
     var body: some View {
         NavigationStack {
             List {
                 Section("今日統計") {
-                    LabeledContent("今日到校", value: "\(viewModel.arrivedCount)")
-                    LabeledContent("全校人數", value: "\(viewModel.rosterCount)")
-                    LabeledContent("未到", value: "\(max(viewModel.rosterCount - viewModel.arrivedCount, 0))")
-                    LabeledContent("出席率", value: attendanceRate)
+                    NavigationLink("查看各班統計") {
+                        ClassStatisticsView(viewModel: viewModel)
+                    }
+                    .accessibilityIdentifier("settings-class-stats")
                 }
 
                 Section("學生") {
@@ -45,9 +45,16 @@ struct StaffSettingsView: View {
                         viewModel.requestProtectedAction(.importData) { showImporter = true }
                     }
                     .accessibilityIdentifier("settings-import-csv")
+                    Text("選擇 Excel 或 CSV 檔")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     Button("匯入相片") {
                         viewModel.requestProtectedAction(.importData) { showPhotoImporter = true }
                     }
+                    .accessibilityIdentifier("settings-import-photos")
+                    Text("選擇 ZIP，按相片檔名規則配對")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     NavigationLink("匯出今日考勤") {
                         ExportPreviewView(viewModel: viewModel, kind: .today)
                     }
@@ -105,14 +112,20 @@ struct StaffSettingsView: View {
             }
             .onDisappear { save() }
         }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.commaSeparatedText, .plainText, .utf8PlainText]) { result in
-            if case .success(let url) = result {
-                loadCSV(url)
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: SpreadsheetImport.rosterTypes) { result in
+            switch result {
+            case .success(let url):
+                loadSpreadsheet(url)
+            case .failure:
+                importError = "未能開啟檔案選擇"
             }
         }
-        .fileImporter(isPresented: $showPhotoImporter, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result {
-                importPhotos(urls)
+        .fileImporter(isPresented: $showPhotoImporter, allowedContentTypes: SpreadsheetImport.zipTypes) { result in
+            switch result {
+            case .success(let url):
+                importPhotoZip(url)
+            case .failure:
+                importError = "未能開啟 ZIP 選擇"
             }
         }
         .sheet(isPresented: Binding(
@@ -139,12 +152,14 @@ struct StaffSettingsView: View {
         } message: {
             Text(photoImportSummary ?? "")
         }
-    }
-
-    private var attendanceRate: String {
-        guard viewModel.rosterCount > 0 else { return "0%" }
-        let rate = Double(viewModel.arrivedCount) / Double(viewModel.rosterCount) * 100
-        return String(format: "%.0f%%", rate)
+        .alert("匯入", isPresented: Binding(
+            get: { importError != nil },
+            set: { if !$0 { importError = nil } }
+        )) {
+            Button("知道了", role: .cancel) { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
     }
 
     private func save() {
@@ -154,27 +169,26 @@ struct StaffSettingsView: View {
         viewModel.updateDeviceName(deviceNameDraft)
     }
 
-    private func loadCSV(_ url: URL) {
-        let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        csvText = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        csvPreview = viewModel.previewCSV(csvText, mode: importMode)
+    private func loadSpreadsheet(_ url: URL) {
+        do {
+            csvPreview = try viewModel.previewSpreadsheet(at: url, mode: importMode)
+        } catch {
+            importError = error.localizedDescription
+        }
     }
 
-    private func importPhotos(_ urls: [URL]) {
-        var files: [(name: String, data: Data)] = []
-        for url in urls {
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url) {
-                files.append((url.lastPathComponent, data))
+    private func importPhotoZip(_ url: URL) {
+        do {
+            let result = try viewModel.importPhotoZip(at: url)
+            if result.matched == 0 && result.unmatched.isEmpty {
+                photoImportSummary = "ZIP 入面沒有相片。"
+            } else if result.unmatched.isEmpty {
+                photoImportSummary = "已配對 \(result.matched) 張相片。"
+            } else {
+                photoImportSummary = "已配對 \(result.matched) 張。未配對：\(result.unmatched.joined(separator: "、"))"
             }
-        }
-        let result = viewModel.importPhotos(files: files)
-        if result.unmatched.isEmpty {
-            photoImportSummary = "已配對 \(result.matched) 張相片。"
-        } else {
-            photoImportSummary = "已配對 \(result.matched) 張。未配對：\(result.unmatched.joined(separator: "、"))"
+        } catch {
+            importError = "未能讀取 ZIP"
         }
     }
 
@@ -527,4 +541,90 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+struct ClassStatisticsView: View {
+    @ObservedObject var viewModel: AttendanceViewModel
+
+    var body: some View {
+        let stats = viewModel.classStatistics()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                ForEach(stats.grades) { grade in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(grade.title)
+                            .font(.title2.weight(.bold))
+                        ForEach(grade.classes) { item in
+                            ClassStatCard(stat: item)
+                        }
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("全校")
+                        .font(.title2.weight(.bold))
+                    HStack(spacing: 12) {
+                        StatTile(title: "到校", value: stats.present, color: Color(red: 0.16, green: 0.55, blue: 0.32))
+                        StatTile(title: "未到", value: stats.absent, color: Color(red: 0.75, green: 0.28, blue: 0.24))
+                        StatTile(title: "全校", value: stats.total, color: Color(red: 0.12, green: 0.18, blue: 0.28))
+                    }
+                }
+                .accessibilityIdentifier("school-stats-total")
+            }
+            .padding(20)
+        }
+        .background(Color(red: 0.93, green: 0.96, blue: 0.98))
+        .navigationTitle("今日統計")
+        .accessibilityIdentifier("class-statistics")
+        .onAppear { viewModel.bumpStaffActivity() }
+    }
+}
+
+private struct ClassStatCard: View {
+    let stat: ClassAttendanceStat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(stat.className)
+                    .font(.title3.weight(.semibold))
+                Spacer()
+                Text("全班 \(stat.total)")
+                    .foregroundStyle(.secondary)
+            }
+            ProgressView(value: stat.total == 0 ? 0 : Double(stat.present) / Double(stat.total))
+                .tint(Color(red: 0.16, green: 0.55, blue: 0.32))
+            HStack {
+                Text("到校 \(stat.present)")
+                    .foregroundStyle(Color(red: 0.16, green: 0.55, blue: 0.32))
+                Spacer()
+                Text("未到 \(stat.absent)")
+                    .foregroundStyle(Color(red: 0.75, green: 0.28, blue: 0.24))
+            }
+            .font(.headline)
+        }
+        .padding(16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(stat.className) 到校 \(stat.present) 未到 \(stat.absent) 全班 \(stat.total)")
+    }
+}
+
+private struct StatTile: View {
+    let title: String
+    let value: Int
+    let color: Color
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(title)
+                .font(.headline)
+            Text("\(value)")
+                .font(.system(size: 36, weight: .bold, design: .rounded))
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(color, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
 }

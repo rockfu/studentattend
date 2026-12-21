@@ -3,7 +3,9 @@ package com.rockfu.studentattend
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
@@ -11,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     private val viewModel: AttendanceViewModel by viewModels {
@@ -19,6 +22,7 @@ class MainActivity : ComponentActivity() {
             store = AttendanceStore.from(this),
             settings = StaffSettingsStore.from(this),
             rosterStore = RosterStore.from(this, seed),
+            photoDir = File(filesDir, "student-photos"),
         )
     }
 
@@ -34,6 +38,22 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val state by viewModel.uiState.collectAsState()
+            val rosterPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                try {
+                    viewModel.previewImportText(SpreadsheetImport.csvText(this, uri))
+                } catch (error: Exception) {
+                    viewModel.showStaffMessage(error.message ?: "未能讀取這個檔案")
+                }
+            }
+            val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                try {
+                    viewModel.importPhotoFiles(SpreadsheetImport.photoFiles(this, uri))
+                } catch (error: Exception) {
+                    viewModel.showStaffMessage(error.message ?: "未能讀取 ZIP")
+                }
+            }
             MaterialTheme {
                 when (state.staffGate) {
                     StaffGate.PIN -> StaffPinScreen(
@@ -46,6 +66,8 @@ class MainActivity : ComponentActivity() {
                     StaffGate.SETTINGS -> StaffSettingsScreen(
                         state = state,
                         viewModel = viewModel,
+                        onPickRosterFile = { rosterPicker.launch(SpreadsheetImport.rosterMimeTypes) },
+                        onPickPhotoZip = { photoPicker.launch(arrayOf("application/zip", "application/x-zip-compressed")) },
                     )
                     StaffGate.LOCKED -> AttendanceScreen(
                         state = state,
