@@ -569,13 +569,13 @@ struct ClassStatisticsView: View {
     var body: some View {
         let stats = viewModel.classStatistics()
         GeometryReader { proxy in
-            let columns = proxy.size.width >= 900 ? 5 : 4
+            let columns = proxy.size.width >= 1100 ? 5 : 4
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
                     ForEach(stats.grades) { grade in
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 6) {
                             Text(grade.title)
-                                .font(.headline.weight(.bold))
+                                .font(.subheadline.weight(.bold))
                             LazyVGrid(
                                 columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns),
                                 spacing: 8
@@ -587,9 +587,9 @@ struct ClassStatisticsView: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text("全校")
-                            .font(.headline.weight(.bold))
+                            .font(.subheadline.weight(.bold))
                         HStack(spacing: 8) {
                             StatTile(title: "到校", value: stats.present, color: Color(red: 0.16, green: 0.55, blue: 0.32))
                             StatTile(title: "未到", value: stats.absent, color: Color(red: 0.75, green: 0.28, blue: 0.24))
@@ -598,7 +598,7 @@ struct ClassStatisticsView: View {
                     }
                     .accessibilityIdentifier("school-stats-total")
                 }
-                .padding(16)
+                .padding(12)
             }
         }
         .background(Color(red: 0.93, green: 0.96, blue: 0.98))
@@ -630,9 +630,9 @@ private struct ClassStatCard: View {
             }
             .font(.subheadline.weight(.semibold))
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(stat.className) 到校 \(stat.present) 未到 \(stat.absent) 全班 \(stat.total)")
