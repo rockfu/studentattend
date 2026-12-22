@@ -100,7 +100,7 @@ struct StaffSettingsView: View {
                     }
                     .disabled(viewModel.isImportingDrivePhotos)
                     .accessibilityIdentifier("settings-import-drive")
-                    Text("可貼上公開相片或資料夾連結。私人檔案會顯示錯誤，請改為知道連結的人可檢視，或改用 ZIP。相片檔名要符合規則，例如 2026001.jpg。")
+                    Text("可貼上公開相片、ZIP 或資料夾連結。私人檔案會顯示錯誤，請改為知道連結的人可檢視，或改用 ZIP。相片檔名要符合規則，例如 2026001.jpg。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     NavigationLink("匯出今日考勤") {

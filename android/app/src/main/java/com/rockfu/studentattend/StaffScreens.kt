@@ -192,7 +192,7 @@ private fun StaffHome(
             PlaceholderButton(if (state.importingRemote) "正在讀取 Drive…" else "從 Google Drive 載入相片") {
                 viewModel.requestProtected(StaffProtectedAction.IMPORT) { viewModel.importDrivePhotos() }
             }
-            Text("可貼上公開相片或資料夾連結。私人檔案會顯示錯誤，請改為知道連結的人可檢視，或改用 ZIP。相片檔名要符合規則，例如 2026001.jpg。", color = Color.Gray)
+            Text("可貼上公開相片、ZIP 或資料夾連結。私人檔案會顯示錯誤，請改為知道連結的人可檢視，或改用 ZIP。相片檔名要符合規則，例如 2026001.jpg。", color = Color.Gray)
             PlaceholderButton("匯出今日考勤") {
                 viewModel.requestProtected(StaffProtectedAction.EXPORT) { viewModel.prepareExport(ExportKind.TODAY) }
             }

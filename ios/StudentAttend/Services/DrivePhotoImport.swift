@@ -25,7 +25,7 @@ enum DrivePhotoImport {
         }
         if let fileId = fileId(in: trimmed) {
             let file = try await downloadFile(id: fileId, fallbackName: "drive-photo.jpg")
-            return [file]
+            return try expand(file)
         }
         throw DrivePhotoImportError.invalidLink
     }
@@ -87,9 +87,16 @@ enum DrivePhotoImport {
         }
         var files: [(name: String, data: Data)] = []
         for entry in entries {
-            files.append(try await downloadFile(id: entry.id, fallbackName: entry.name))
+            files.append(contentsOf: try expand(try await downloadFile(id: entry.id, fallbackName: entry.name)))
         }
         return files
+    }
+
+    private static func expand(_ file: (name: String, data: Data)) throws -> [(name: String, data: Data)] {
+        guard SpreadsheetImport.looksLikeZip(file.data) else { return [file] }
+        let photos = try SpreadsheetImport.photoFiles(fromZip: file.data)
+        if photos.isEmpty { throw DrivePhotoImportError.empty }
+        return photos
     }
 
     private static func folderEntries(in html: String) -> [(id: String, name: String)] {
@@ -145,7 +152,7 @@ enum DrivePhotoImport {
                     let confirmed = try await downloadConfirmed(url: confirmURL, fallbackName: fallbackName)
                     return confirmed
                 }
-                guard !data.isEmpty, looksLikeImage(data) else {
+                guard !data.isEmpty, looksLikeImage(data) || SpreadsheetImport.looksLikeZip(data) else {
                     throw DrivePhotoImportError.unreadable
                 }
                 let name = fileName(from: http, fallback: fallbackName)
@@ -166,7 +173,7 @@ enum DrivePhotoImport {
         if isPrivate(http: http, data: data) {
             throw DrivePhotoImportError.privateFile
         }
-        guard !data.isEmpty, looksLikeImage(data) else {
+        guard !data.isEmpty, looksLikeImage(data) || SpreadsheetImport.looksLikeZip(data) else {
             throw DrivePhotoImportError.unreadable
         }
         return (fileName(from: http, fallback: fallbackName), data)

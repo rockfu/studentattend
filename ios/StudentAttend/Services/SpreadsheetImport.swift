@@ -54,7 +54,10 @@ enum SpreadsheetImport {
     static func photoFiles(fromZip url: URL) throws -> [(name: String, data: Data)] {
         let accessed = url.startAccessingSecurityScopedResource()
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        let data = try Data(contentsOf: url)
+        return try photoFiles(fromZip: try Data(contentsOf: url))
+    }
+
+    static func photoFiles(fromZip data: Data) throws -> [(name: String, data: Data)] {
         let entries = try ZipArchive.entries(in: data)
         let imageExtensions = Set(["jpg", "jpeg", "png", "heic", "webp"])
         return entries.compactMap { entry in
@@ -63,6 +66,10 @@ enum SpreadsheetImport {
             guard imageExtensions.contains(ext), !fileName.hasPrefix(".") else { return nil }
             return (fileName, entry.data)
         }
+    }
+
+    static func looksLikeZip(_ data: Data) -> Bool {
+        data.starts(with: [0x50, 0x4B, 0x03, 0x04]) || data.starts(with: [0x50, 0x4B, 0x05, 0x06])
     }
 
     static func csvFromXLSX(_ data: Data) throws -> String {
@@ -79,10 +86,6 @@ enum SpreadsheetImport {
         return rows.map { row in
             row.map(escapeCSV).joined(separator: ",")
         }.joined(separator: "\n") + "\n"
-    }
-
-    private static func looksLikeZip(_ data: Data) -> Bool {
-        data.count >= 4 && data[0] == 0x50 && data[1] == 0x4b
     }
 
     private static func decodeText(_ data: Data) -> String? {

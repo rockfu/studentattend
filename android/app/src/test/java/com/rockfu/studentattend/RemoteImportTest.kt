@@ -28,5 +28,13 @@ class RemoteImportTest {
             "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/export?format=csv&gid=0",
             GoogleSheetImport.exportUrl("https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0"),
         )
+        assertEquals(
+            "1wKarkGVwMnNa85zUb78aqeqlr4gMQ6_ppIxM6CAox4M",
+            GoogleSheetImport.spreadsheetId("https://docs.google.com/spreadsheets/d/1wKarkGVwMnNa85zUb78aqeqlr4gMQ6_ppIxM6CAox4M/edit?usp=sharing"),
+        )
+        assertEquals(
+            "1DSwZTg-x4SGDiZJRBm7QAn1BBUqACwRc",
+            DrivePhotoImport.fileId("https://drive.google.com/file/d/1DSwZTg-x4SGDiZJRBm7QAn1BBUqACwRc/view?usp=sharing"),
+        )
     }
 }

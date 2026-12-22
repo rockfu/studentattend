@@ -133,6 +133,21 @@ final class ImportExportTests: XCTestCase {
             GoogleSheetImport.exportURL(from: "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0")?.absoluteString,
             "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/export?format=csv&gid=0"
         )
+        XCTAssertEqual(
+            GoogleSheetImport.exportURL(from: "https://docs.google.com/spreadsheets/d/1wKarkGVwMnNa85zUb78aqeqlr4gMQ6_ppIxM6CAox4M/edit?usp=sharing")?.absoluteString,
+            "https://docs.google.com/spreadsheets/d/1wKarkGVwMnNa85zUb78aqeqlr4gMQ6_ppIxM6CAox4M/export?format=csv"
+        )
+        XCTAssertEqual(
+            DrivePhotoImport.fileId(in: "https://drive.google.com/file/d/1DSwZTg-x4SGDiZJRBm7QAn1BBUqACwRc/view?usp=sharing"),
+            "1DSwZTg-x4SGDiZJRBm7QAn1BBUqACwRc"
+        )
+        let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])
+        let zip = ZipArchive.storedArchive(files: [
+            ("2026001.jpg", jpeg),
+            ("__MACOSX/._2026001.jpg", Data([0x00, 0x05])),
+        ])
+        XCTAssertTrue(SpreadsheetImport.looksLikeZip(zip))
+        XCTAssertEqual(try SpreadsheetImport.photoFiles(fromZip: zip).map(\.name), ["2026001.jpg"])
 
         let roster = SampleRoster(
             schoolName: "示範學校",

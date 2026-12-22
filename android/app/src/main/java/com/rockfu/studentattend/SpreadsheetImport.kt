@@ -32,6 +32,10 @@ object SpreadsheetImport {
     fun photoFiles(context: Context, uri: Uri): List<Pair<String, ByteArray>> {
         val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             ?: error("未能讀取這個 ZIP")
+        return photoFiles(bytes)
+    }
+
+    fun photoFiles(bytes: ByteArray): List<Pair<String, ByteArray>> {
         val imageExtensions = setOf("jpg", "jpeg", "png", "heic", "webp")
         val files = mutableListOf<Pair<String, ByteArray>>()
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->

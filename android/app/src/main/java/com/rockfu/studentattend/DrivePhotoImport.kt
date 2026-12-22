@@ -6,7 +6,7 @@ object DrivePhotoImport {
         if (trimmed.isEmpty()) error("請貼上 Google Drive 相片或資料夾連結")
         folderId(trimmed)?.let { return folderFiles(it) }
         val fileId = fileId(trimmed) ?: error("請貼上 Google Drive 相片或資料夾連結")
-        return listOf(downloadFile(fileId, "drive-photo.jpg"))
+        return expand(downloadFile(fileId, "drive-photo.jpg"))
     }
 
     fun fileId(link: String): String? {
@@ -50,7 +50,14 @@ object DrivePhotoImport {
         if (entries.isEmpty()) {
             error(if (sawPrivate) privateMessage() else "這個連結沒有相片")
         }
-        return entries.map { downloadFile(it.first, it.second) }
+        return entries.flatMap { expand(downloadFile(it.first, it.second)) }
+    }
+
+    private fun expand(file: Pair<String, ByteArray>): List<Pair<String, ByteArray>> {
+        if (!looksLikeZip(file.second)) return listOf(file)
+        val photos = SpreadsheetImport.photoFiles(file.second)
+        if (photos.isEmpty()) error("這個連結沒有相片")
+        return photos
     }
 
     private fun folderEntries(html: String): List<Pair<String, String>> {
@@ -99,13 +106,13 @@ object DrivePhotoImport {
                 if (confirmUrl != null) {
                     val confirmed = download(confirmUrl)
                     if (isPrivate(confirmed)) error(privateMessage())
-                    if (looksLikeImage(confirmed.bytes)) {
+                    if (looksLikeImage(confirmed.bytes) || looksLikeZip(confirmed.bytes)) {
                         return fileName(confirmed.contentDisposition, fallbackName) to confirmed.bytes
                     }
                 }
                 continue
             }
-            if (looksLikeImage(response.bytes)) {
+            if (looksLikeImage(response.bytes) || looksLikeZip(response.bytes)) {
                 return fileName(response.contentDisposition, fallbackName) to response.bytes
             }
         }
@@ -154,6 +161,10 @@ object DrivePhotoImport {
             if (name.isNotEmpty()) return name
         }
         return fallback
+    }
+
+    private fun looksLikeZip(bytes: ByteArray): Boolean {
+        return bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
     }
 
     private fun looksLikeImage(bytes: ByteArray): Boolean {
