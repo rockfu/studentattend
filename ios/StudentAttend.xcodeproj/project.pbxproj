@@ -10,6 +10,7 @@
 		0D23D3F2C29B0C11704C1DC8 /* sample-roster.json in Resources */ = {isa = PBXBuildFile; fileRef = DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */; };
 		1A6091B121C68237353DD1C4 /* TestCardField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09CA664EBEADB4C58D767B55 /* TestCardField.swift */; };
 		2413C4D3E7C88F44159F33CD /* AttendanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */; };
+		29584CBDFAFA334986114753 /* GoogleSheetImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22C5F6CFC14E9674260BF9C8 /* GoogleSheetImport.swift */; };
 		2BCE5428E77507D1CF4BD4B6 /* StaffSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63098095EA48A8DA45A124E /* StaffSettingsView.swift */; };
 		2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */; };
 		3757DC8D355CFD11C183FE02 /* SpreadsheetImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47627A2C090A288C74E32EA3 /* SpreadsheetImport.swift */; };
@@ -56,6 +57,7 @@
 		0C76F2FD66829BE24AD5F1C7 /* StaffPinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffPinView.swift; sourceTree = "<group>"; };
 		177B2292858BDAA0C8690DEA /* AuditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditStore.swift; sourceTree = "<group>"; };
 		2164A10D2112E44B905F4A2D /* AttendanceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceViewModel.swift; sourceTree = "<group>"; };
+		22C5F6CFC14E9674260BF9C8 /* GoogleSheetImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSheetImport.swift; sourceTree = "<group>"; };
 		22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceView.swift; sourceTree = "<group>"; };
 		25B1DB4C8DE8EC5B870214CA /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
 		2FA36B0B39165A1D1EC3CF5B /* Student.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Student.swift; sourceTree = "<group>"; };
@@ -93,6 +95,7 @@
 				8587599BFCB81788EE37D850 /* CardNumber.swift */,
 				DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */,
 				EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */,
+				22C5F6CFC14E9674260BF9C8 /* GoogleSheetImport.swift */,
 				EAD879F548A2A82F9C5B6CDE /* RosterCSV.swift */,
 				47627A2C090A288C74E32EA3 /* SpreadsheetImport.swift */,
 				25B1DB4C8DE8EC5B870214CA /* ZipArchive.swift */,
@@ -278,6 +281,7 @@
 				C37FD783B3AC7B5407BF2A7D /* ClassStatistics.swift in Sources */,
 				7E5006A334BAEE14008D3487 /* DrivePhotoImport.swift in Sources */,
 				2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */,
+				29584CBDFAFA334986114753 /* GoogleSheetImport.swift in Sources */,
 				9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */,
 				A82F980CDCA41E7E93D87975 /* PhoneAttendanceView.swift in Sources */,
 				C7CD24093D6112E7FA360127 /* PhotoStore.swift in Sources */,

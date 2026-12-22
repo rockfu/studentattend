@@ -25,7 +25,9 @@ final class AttendanceViewModel: ObservableObject {
     @Published var boundCardNumber: String = ""
     @Published var staffMessage: String?
     @Published var drivePhotoLink: String = ""
+    @Published var googleSheetLink: String = ""
     @Published var isImportingDrivePhotos = false
+    @Published var isImportingGoogleSheet = false
 
     let seedRoster: SampleRoster
     private let store: AttendanceStore
@@ -60,6 +62,7 @@ final class AttendanceViewModel: ObservableObject {
         self.photoRule = settings.photoRule
         self.deviceName = settings.deviceName
         self.drivePhotoLink = settings.drivePhotoLink
+        self.googleSheetLink = settings.googleSheetLink
         self.students = self.rosterStore.roster.students
         refreshCounts()
     }
@@ -123,6 +126,7 @@ final class AttendanceViewModel: ObservableObject {
         photoRule = settings.photoRule
         deviceName = settings.deviceName
         drivePhotoLink = settings.drivePhotoLink
+        googleSheetLink = settings.googleSheetLink
     }
 
     func bumpStaffActivity() {
@@ -172,6 +176,12 @@ final class AttendanceViewModel: ObservableObject {
         bumpStaffActivity()
     }
 
+    func updateGoogleSheetLink(_ value: String) {
+        settings.setGoogleSheetLink(value)
+        googleSheetLink = settings.googleSheetLink
+        bumpStaffActivity()
+    }
+
     func importDrivePhotos() async -> String {
         isImportingDrivePhotos = true
         defer { isImportingDrivePhotos = false }
@@ -181,6 +191,9 @@ final class AttendanceViewModel: ObservableObject {
             if result.matched == 0 && result.unmatched.isEmpty {
                 return "這個連結沒有相片。"
             }
+            if result.matched == 0 {
+                return "已下載相片，但檔名未配對到學生。請把相片檔名改成相片檔名規則，例如 2026001.jpg。未配對：\(result.unmatched.joined(separator: "、"))"
+            }
             if result.unmatched.isEmpty {
                 return "已從 Google Drive 配對 \(result.matched) 張相片。"
             }
@@ -188,6 +201,13 @@ final class AttendanceViewModel: ObservableObject {
         } catch {
             return error.localizedDescription
         }
+    }
+
+    func previewGoogleSheet(mode: CsvImportMode) async throws -> CsvPreview {
+        isImportingGoogleSheet = true
+        defer { isImportingGoogleSheet = false }
+        let text = try await GoogleSheetImport.csvText(from: googleSheetLink)
+        return previewCSV(text, mode: mode)
     }
 
     func isPresentToday(_ student: Student, now: Date = Date()) -> Bool {

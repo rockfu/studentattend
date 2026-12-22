@@ -57,6 +57,9 @@ data class AttendanceUiState(
     val idleLockSeconds: Int = StaffSettingsStore.DEFAULT_IDLE,
     val photoRule: String = PhotoFileName.DEFAULT_RULE,
     val deviceName: String = "Android",
+    val drivePhotoLink: String = "",
+    val googleSheetLink: String = "",
+    val importingRemote: Boolean = false,
     val pinFlags: Map<StaffProtectedAction, Boolean> = emptyMap(),
     val pendingAction: StaffProtectedAction? = null,
     val actionPin: String = "",
@@ -81,6 +84,8 @@ class AttendanceViewModel(
             idleLockSeconds = settings.idleLockSeconds,
             photoRule = settings.photoRule,
             deviceName = settings.deviceName,
+            drivePhotoLink = settings.drivePhotoLink,
+            googleSheetLink = settings.googleSheetLink,
             pinFlags = StaffProtectedAction.entries.associateWith { settings.requiresPin(it) },
         )
     )
@@ -164,6 +169,8 @@ class AttendanceViewModel(
                 idleLockSeconds = settings.idleLockSeconds,
                 photoRule = settings.photoRule,
                 deviceName = settings.deviceName,
+                drivePhotoLink = settings.drivePhotoLink,
+                googleSheetLink = settings.googleSheetLink,
             )
         }
     }
@@ -200,6 +207,55 @@ class AttendanceViewModel(
         settings.setDeviceName(value)
         _uiState.update { it.copy(deviceName = settings.deviceName) }
         bumpStaffActivity()
+    }
+
+    fun updateDrivePhotoLink(value: String) {
+        settings.setDrivePhotoLink(value)
+        _uiState.update { it.copy(drivePhotoLink = settings.drivePhotoLink) }
+        bumpStaffActivity()
+    }
+
+    fun updateGoogleSheetLink(value: String) {
+        settings.setGoogleSheetLink(value)
+        _uiState.update { it.copy(googleSheetLink = settings.googleSheetLink) }
+        bumpStaffActivity()
+    }
+
+    fun importGoogleSheet() {
+        _uiState.update { it.copy(importingRemote = true, staffMessage = "正在讀取 Google Sheet…") }
+        viewModelScope.launch {
+            val result = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    GoogleSheetImport.csvText(_uiState.value.googleSheetLink)
+                }
+            }
+            _uiState.update { it.copy(importingRemote = false) }
+            result.fold(
+                onSuccess = { previewImportText(it) },
+                onFailure = { showStaffMessage(it.message ?: "未能下載 Google Sheet") },
+            )
+        }
+    }
+
+    fun importDrivePhotos() {
+        _uiState.update { it.copy(importingRemote = true, staffMessage = "正在讀取 Drive…") }
+        viewModelScope.launch {
+            val result = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    DrivePhotoImport.files(_uiState.value.drivePhotoLink)
+                }
+            }
+            _uiState.update { it.copy(importingRemote = false) }
+            result.fold(
+                onSuccess = { files ->
+                    importPhotoFiles(files)
+                    if (_uiState.value.staffMessage?.startsWith("已配對 0") == true) {
+                        showStaffMessage("已下載相片，但檔名未配對到學生。請把相片檔名改成相片檔名規則，例如 2026001.jpg。${_uiState.value.staffMessage}")
+                    }
+                },
+                onFailure = { showStaffMessage(it.message ?: "未能下載 Google Drive 相片") },
+            )
+        }
     }
 
     fun updateIdleLock(value: Int) {

@@ -164,10 +164,35 @@ private fun StaffHome(
                 viewModel.requestProtected(StaffProtectedAction.IMPORT, onPickRosterFile)
             }
             Text("選擇 Excel 或 CSV 檔", color = Color.Gray)
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                state.googleSheetLink,
+                viewModel::updateGoogleSheetLink,
+                label = { Text("Google Sheet 連結") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            PlaceholderButton(if (state.importingRemote) "正在讀取 Google Sheet…" else "從 Google Sheet 匯入名單") {
+                viewModel.requestProtected(StaffProtectedAction.IMPORT) { viewModel.importGoogleSheet() }
+            }
+            Text("請把試算表設為知道連結的人可檢視。欄位與 Excel／CSV 相同：學號、中文姓名、英文姓名、班別、卡號。", color = Color.Gray)
+            Spacer(Modifier.height(12.dp))
             PlaceholderButton("匯入相片") {
                 viewModel.requestProtected(StaffProtectedAction.IMPORT, onPickPhotoZip)
             }
             Text("選擇 ZIP，按相片檔名規則配對", color = Color.Gray)
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                state.drivePhotoLink,
+                viewModel::updateDrivePhotoLink,
+                label = { Text("Google Drive 相片連結") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            PlaceholderButton(if (state.importingRemote) "正在讀取 Drive…" else "從 Google Drive 載入相片") {
+                viewModel.requestProtected(StaffProtectedAction.IMPORT) { viewModel.importDrivePhotos() }
+            }
+            Text("可貼上公開相片或資料夾連結。私人檔案會顯示錯誤，請改為知道連結的人可檢視，或改用 ZIP。相片檔名要符合規則，例如 2026001.jpg。", color = Color.Gray)
             PlaceholderButton("匯出今日考勤") {
                 viewModel.requestProtected(StaffProtectedAction.EXPORT) { viewModel.prepareExport(ExportKind.TODAY) }
             }

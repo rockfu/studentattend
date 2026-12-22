@@ -121,6 +121,18 @@ final class ImportExportTests: XCTestCase {
             DrivePhotoImport.folderId(in: "https://drive.google.com/drive/folders/1DfWlpuqrReAY6wPf66knZaQd4mJIdk0i"),
             "1DfWlpuqrReAY6wPf66knZaQd4mJIdk0i"
         )
+        XCTAssertEqual(
+            DrivePhotoImport.fileId(in: "請看 https://drive.google.com/open?id=1cEQzit9l-dQpnwChlL-BjofGk8PW4IfM"),
+            "1cEQzit9l-dQpnwChlL-BjofGk8PW4IfM"
+        )
+        XCTAssertEqual(
+            GoogleSheetImport.spreadsheetId(in: "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0"),
+            "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"
+        )
+        XCTAssertEqual(
+            GoogleSheetImport.exportURL(from: "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0")?.absoluteString,
+            "https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/export?format=csv&gid=0"
+        )
 
         let roster = SampleRoster(
             schoolName: "示範學校",

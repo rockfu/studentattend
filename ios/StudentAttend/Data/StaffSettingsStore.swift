@@ -31,6 +31,7 @@ final class StaffSettingsStore {
     private let photoRuleKey = "staff.photoRule"
     private let deviceNameKey = "staff.deviceName"
     private let drivePhotoLinkKey = "staff.drivePhotoLink"
+    private let googleSheetLinkKey = "staff.googleSheetLink"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -95,6 +96,14 @@ final class StaffSettingsStore {
 
     func setDrivePhotoLink(_ value: String) {
         defaults.set(value.trimmingCharacters(in: .whitespacesAndNewlines), forKey: drivePhotoLinkKey)
+    }
+
+    var googleSheetLink: String {
+        defaults.string(forKey: googleSheetLinkKey) ?? ""
+    }
+
+    func setGoogleSheetLink(_ value: String) {
+        defaults.set(value.trimmingCharacters(in: .whitespacesAndNewlines), forKey: googleSheetLinkKey)
     }
 
     func requiresPin(for action: StaffProtectedAction) -> Bool {

@@ -9,6 +9,7 @@ struct StaffSettingsView: View {
     @State private var photoRuleDraft = ""
     @State private var deviceNameDraft = ""
     @State private var drivePhotoLinkDraft = ""
+    @State private var googleSheetLinkDraft = ""
     @State private var showImporter = false
     @State private var showPhotoImporter = false
     @State private var importMode: CsvImportMode = .upsert
@@ -49,8 +50,31 @@ struct StaffSettingsView: View {
                     Text("選擇 Excel 或 CSV 檔")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    TextField("Google Sheet 連結", text: $googleSheetLinkDraft)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .accessibilityIdentifier("settings-sheet-link")
+                    Button("貼上 Sheet 連結") {
+                        pasteIntoSheetLink()
+                    }
+                    .accessibilityIdentifier("settings-paste-sheet")
+                    Button(viewModel.isImportingGoogleSheet ? "正在讀取 Google Sheet…" : "從 Google Sheet 匯入名單") {
+                        viewModel.requestProtectedAction(.importData) {
+                            viewModel.updateGoogleSheetLink(googleSheetLinkDraft)
+                            Task { await importGoogleSheet() }
+                        }
+                    }
+                    .disabled(viewModel.isImportingGoogleSheet)
+                    .accessibilityIdentifier("settings-import-sheet")
+                    Text("請把試算表設為知道連結的人可檢視。欄位與 Excel／CSV 相同：學號、中文姓名、英文姓名、班別、卡號。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     Button("匯入相片") {
-                        viewModel.requestProtectedAction(.importData) { showPhotoImporter = true }
+                        viewModel.requestProtectedAction(.importData) {
+                            viewModel.updatePhotoRule(photoRuleDraft)
+                            showPhotoImporter = true
+                        }
                     }
                     .accessibilityIdentifier("settings-import-photos")
                     Text("選擇 ZIP，按相片檔名規則配對")
@@ -59,9 +83,15 @@ struct StaffSettingsView: View {
                     TextField("Google Drive 相片連結", text: $drivePhotoLinkDraft)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .keyboardType(.URL)
                         .accessibilityIdentifier("settings-drive-link")
+                    Button("貼上 Drive 連結") {
+                        pasteIntoDriveLink()
+                    }
+                    .accessibilityIdentifier("settings-paste-drive")
                     Button(viewModel.isImportingDrivePhotos ? "正在讀取 Drive…" : "從 Google Drive 載入相片") {
                         viewModel.requestProtectedAction(.importData) {
+                            viewModel.updatePhotoRule(photoRuleDraft)
                             viewModel.updateDrivePhotoLink(drivePhotoLinkDraft)
                             Task {
                                 photoImportSummary = await viewModel.importDrivePhotos()
@@ -70,7 +100,7 @@ struct StaffSettingsView: View {
                     }
                     .disabled(viewModel.isImportingDrivePhotos)
                     .accessibilityIdentifier("settings-import-drive")
-                    Text("可貼上公開相片或資料夾連結。私人檔案讀不到時，請改用 ZIP。")
+                    Text("可貼上公開相片或資料夾連結。私人檔案會顯示錯誤，請改為知道連結的人可檢視，或改用 ZIP。相片檔名要符合規則，例如 2026001.jpg。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     NavigationLink("匯出今日考勤") {
@@ -127,6 +157,7 @@ struct StaffSettingsView: View {
                 photoRuleDraft = viewModel.photoRule
                 deviceNameDraft = viewModel.deviceName
                 drivePhotoLinkDraft = viewModel.drivePhotoLink
+                googleSheetLinkDraft = viewModel.googleSheetLink
                 viewModel.bumpStaffActivity()
             }
             .onDisappear { save() }
@@ -187,6 +218,31 @@ struct StaffSettingsView: View {
         viewModel.updatePhotoRule(photoRuleDraft)
         viewModel.updateDeviceName(deviceNameDraft)
         viewModel.updateDrivePhotoLink(drivePhotoLinkDraft)
+        viewModel.updateGoogleSheetLink(googleSheetLinkDraft)
+    }
+
+    private func pasteIntoSheetLink() {
+        if let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+            googleSheetLinkDraft = text
+        } else {
+            importError = "剪貼簿沒有連結"
+        }
+    }
+
+    private func pasteIntoDriveLink() {
+        if let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+            drivePhotoLinkDraft = text
+        } else {
+            importError = "剪貼簿沒有連結"
+        }
+    }
+
+    private func importGoogleSheet() async {
+        do {
+            csvPreview = try await viewModel.previewGoogleSheet(mode: importMode)
+        } catch {
+            importError = error.localizedDescription
+        }
     }
 
     private func loadSpreadsheet(_ url: URL) {

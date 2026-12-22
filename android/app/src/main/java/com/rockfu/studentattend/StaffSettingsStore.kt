@@ -49,6 +49,20 @@ class StaffSettingsStore(
         prefs.edit().putString(KEY_DEVICE, value.trim()).apply()
     }
 
+    val drivePhotoLink: String
+        get() = prefs.getString(KEY_DRIVE_LINK, null)?.trim().orEmpty()
+
+    fun setDrivePhotoLink(value: String) {
+        prefs.edit().putString(KEY_DRIVE_LINK, value.trim()).apply()
+    }
+
+    val googleSheetLink: String
+        get() = prefs.getString(KEY_SHEET_LINK, null)?.trim().orEmpty()
+
+    fun setGoogleSheetLink(value: String) {
+        prefs.edit().putString(KEY_SHEET_LINK, value.trim()).apply()
+    }
+
     fun requiresPin(action: StaffProtectedAction): Boolean {
         val key = pinFlagKey(action)
         return if (prefs.contains(key)) prefs.getBoolean(key, true) else true
@@ -72,6 +86,8 @@ class StaffSettingsStore(
         private const val KEY_IDLE = "staff.idleLockSeconds"
         private const val KEY_PHOTO_RULE = "staff.photoRule"
         private const val KEY_DEVICE = "staff.deviceName"
+        private const val KEY_DRIVE_LINK = "staff.drivePhotoLink"
+        private const val KEY_SHEET_LINK = "staff.googleSheetLink"
 
         fun from(context: Context): StaffSettingsStore {
             return StaffSettingsStore(context.getSharedPreferences("staff-settings", Context.MODE_PRIVATE))
