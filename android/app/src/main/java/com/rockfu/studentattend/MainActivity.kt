@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
                         onTestFieldFocusChanged = viewModel::onTestFieldFocusChanged,
                         onSubmitTestField = viewModel::submitTestField,
                         onOpenStaffSettings = viewModel::openStaffPin,
+                        viewModel = viewModel,
                     )
                 }
             }

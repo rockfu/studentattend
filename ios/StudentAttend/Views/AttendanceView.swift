@@ -4,26 +4,22 @@ import UIKit
 struct AttendanceView: View {
     @StateObject private var viewModel = AttendanceViewModel()
     @State private var testFieldFocused = false
+    @State private var homePage = 0
 
     var body: some View {
         GeometryReader { proxy in
-            let photoSize = min(proxy.size.width, proxy.size.height) * 0.38
             ZStack {
-                backgroundColor.ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    header
-                    Spacer(minLength: 12)
-                    mainContent(photoSize: photoSize)
-                    Spacer(minLength: 12)
-                    testEntryBar
-                    statsBar
+                TabView(selection: $homePage) {
+                    tapPage(proxy: proxy)
+                        .tag(0)
+                    swipeStatisticsPage
+                        .tag(1)
                 }
-                .padding(.horizontal, 28)
-                .padding(.top, 20)
-                .padding(.bottom, 12)
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .accessibilityIdentifier("home-pager")
 
                 HIDCaptureField(isActive: viewModel.hidCaptureActive && !testFieldFocused) { card in
+                    homePage = 0
                     viewModel.submitRawCard(card)
                 }
                 .frame(width: 0, height: 0)
@@ -40,6 +36,10 @@ struct AttendanceView: View {
                 }
             }
         }
+        .onChange(of: viewModel.display) { _, display in
+            if case .idle = display { return }
+            homePage = 0
+        }
         .fullScreenCover(isPresented: Binding(
             get: { viewModel.staffGate == .settings },
             set: { presented in
@@ -50,6 +50,39 @@ struct AttendanceView: View {
         )) {
             StaffSettingsView(viewModel: viewModel)
         }
+    }
+
+    private func tapPage(proxy: GeometryProxy) -> some View {
+        let photoSize = min(proxy.size.width, proxy.size.height) * 0.38
+        return ZStack {
+            backgroundColor.ignoresSafeArea()
+            VStack(spacing: 0) {
+                header
+                Spacer(minLength: 12)
+                mainContent(photoSize: photoSize)
+                Spacer(minLength: 12)
+                testEntryBar
+                statsBar
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 20)
+            .padding(.bottom, 12)
+        }
+        .accessibilityIdentifier("tap-page")
+    }
+
+    private var swipeStatisticsPage: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            header
+                .padding(.horizontal, 28)
+                .padding(.top, 20)
+            Text("今日統計")
+                .font(.title2.weight(.bold))
+                .padding(.horizontal, 28)
+            ClassStatisticsView(viewModel: viewModel, tracksStaffActivity: false)
+        }
+        .background(Color(red: 0.93, green: 0.96, blue: 0.98).ignoresSafeArea())
+        .accessibilityIdentifier("swipe-statistics-page")
     }
 
     private var header: some View {

@@ -379,7 +379,10 @@ private fun PlaceholderButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ClassStatisticsScreen(viewModel: AttendanceViewModel) {
+internal fun ClassStatisticsScreen(
+    viewModel: AttendanceViewModel,
+    showBackButton: Boolean = true,
+) {
     val stats = viewModel.classStatistics()
     Column(
         modifier = Modifier
@@ -389,8 +392,10 @@ private fun ClassStatisticsScreen(viewModel: AttendanceViewModel) {
             .verticalScroll(rememberScrollState()),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
-            Spacer(Modifier.width(12.dp))
+            if (showBackButton) {
+                Button(onClick = { viewModel.openPage(StaffPage.HOME) }) { Text("返回") }
+                Spacer(Modifier.width(12.dp))
+            }
             Text("今日統計", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = StaffInk)
         }
         Spacer(Modifier.height(16.dp))

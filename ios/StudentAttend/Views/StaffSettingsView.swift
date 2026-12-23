@@ -621,6 +621,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 
 struct ClassStatisticsView: View {
     @ObservedObject var viewModel: AttendanceViewModel
+    var tracksStaffActivity = true
 
     var body: some View {
         let stats = viewModel.classStatistics()
@@ -660,7 +661,11 @@ struct ClassStatisticsView: View {
         .background(Color(red: 0.93, green: 0.96, blue: 0.98))
         .navigationTitle("今日統計")
         .accessibilityIdentifier("class-statistics")
-        .onAppear { viewModel.bumpStaffActivity() }
+        .onAppear {
+            if tracksStaffActivity {
+                viewModel.bumpStaffActivity()
+            }
+        }
     }
 }
 
