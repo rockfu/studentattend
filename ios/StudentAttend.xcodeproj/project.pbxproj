@@ -10,19 +10,35 @@
 		0D23D3F2C29B0C11704C1DC8 /* sample-roster.json in Resources */ = {isa = PBXBuildFile; fileRef = DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */; };
 		1A6091B121C68237353DD1C4 /* TestCardField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09CA664EBEADB4C58D767B55 /* TestCardField.swift */; };
 		2413C4D3E7C88F44159F33CD /* AttendanceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */; };
+		29584CBDFAFA334986114753 /* GoogleSheetImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22C5F6CFC14E9674260BF9C8 /* GoogleSheetImport.swift */; };
+		2BCE5428E77507D1CF4BD4B6 /* StaffSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63098095EA48A8DA45A124E /* StaffSettingsView.swift */; };
 		2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */; };
+		3757DC8D355CFD11C183FE02 /* SpreadsheetImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47627A2C090A288C74E32EA3 /* SpreadsheetImport.swift */; };
+		3BCB86EB84F3F073DD195CE8 /* RosterCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD879F548A2A82F9C5B6CDE /* RosterCSV.swift */; };
+		4B6C035B92802767F76413C5 /* StaffSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D067C77730675484DC53C6B9 /* StaffSettingsTests.swift */; };
+		50B99B12F06CBAEF75B782CB /* RosterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F743D6A686ADECBB572A5C6E /* RosterStore.swift */; };
+		52FB057F8CF103947A2A5175 /* RosterAdminTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FCB7B6F0D0BF4186F342114 /* RosterAdminTests.swift */; };
 		5F43891A42B140419515CAB6 /* StudentAttendApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B7E8E3F64175758E8938E6D /* StudentAttendApp.swift */; };
 		60F6383EC007C55ADD9D710E /* CardNumberTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000415AA71332316A15C643F /* CardNumberTests.swift */; };
 		64213C543AC1376A002FE114 /* StudentPhotoPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */; };
 		66A568CB3459D7905932D5F7 /* Student.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FA36B0B39165A1D1EC3CF5B /* Student.swift */; };
+		6EDCF46A6E43C1DC398BAA6A /* StaffPinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C76F2FD66829BE24AD5F1C7 /* StaffPinView.swift */; };
 		78D3FD20EAB4F13F2982B316 /* AttendanceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F85F193C023FCC81E43090AB /* AttendanceStore.swift */; };
+		7E5006A334BAEE14008D3487 /* DrivePhotoImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */; };
+		800B1138DDD33CEA1C2174AD /* StaffSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6806C58B642C11C0D593B20 /* StaffSettingsStore.swift */; };
 		867A56703F2BBB7326E271A2 /* AttendanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */; };
 		9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */; };
+		A1E96196E0B6001169148EDE /* ImportExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38332B9F8E5CF3BFAF887C98 /* ImportExportTests.swift */; };
+		A82F980CDCA41E7E93D87975 /* PhoneAttendanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FFE77EAFCA08CF7CEBC76B /* PhoneAttendanceView.swift */; };
 		B0E0F8F7B13958E409F878F6 /* AttendanceFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */; };
 		B4A6221C24F49A598A149A0E /* CardNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8587599BFCB81788EE37D850 /* CardNumber.swift */; };
 		BA7C45BE4CF4CD2442A0CF4F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB56C6E14B00A3D827CC772D /* Assets.xcassets */; };
+		C37FD783B3AC7B5407BF2A7D /* ClassStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 912E63F4E5B22CA369DC6FCF /* ClassStatistics.swift */; };
+		C7CD24093D6112E7FA360127 /* PhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E1DA837BA1852463CC27C9A /* PhotoStore.swift */; };
 		CAEB59FA33206F97D504AED6 /* AttendanceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2164A10D2112E44B905F4A2D /* AttendanceViewModel.swift */; };
+		DE9744C36595A5A0B13D40BB /* ZipArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B1DB4C8DE8EC5B870214CA /* ZipArchive.swift */; };
 		E0B08FC4C3A2B140AF7E06DD /* SampleRoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ADD0096C46F2A564EAC05FE /* SampleRoster.swift */; };
+		EFA0A6FA0FF62D01147FAB64 /* AuditStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 177B2292858BDAA0C8690DEA /* AuditStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -38,21 +54,37 @@
 /* Begin PBXFileReference section */
 		000415AA71332316A15C643F /* CardNumberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardNumberTests.swift; sourceTree = "<group>"; };
 		09CA664EBEADB4C58D767B55 /* TestCardField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestCardField.swift; sourceTree = "<group>"; };
+		0C76F2FD66829BE24AD5F1C7 /* StaffPinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffPinView.swift; sourceTree = "<group>"; };
+		177B2292858BDAA0C8690DEA /* AuditStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditStore.swift; sourceTree = "<group>"; };
 		2164A10D2112E44B905F4A2D /* AttendanceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceViewModel.swift; sourceTree = "<group>"; };
+		22C5F6CFC14E9674260BF9C8 /* GoogleSheetImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSheetImport.swift; sourceTree = "<group>"; };
 		22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceView.swift; sourceTree = "<group>"; };
+		25B1DB4C8DE8EC5B870214CA /* ZipArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZipArchive.swift; sourceTree = "<group>"; };
 		2FA36B0B39165A1D1EC3CF5B /* Student.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Student.swift; sourceTree = "<group>"; };
+		2FCB7B6F0D0BF4186F342114 /* RosterAdminTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterAdminTests.swift; sourceTree = "<group>"; };
 		32E00C46C67385D37018AC85 /* StudentAttendTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = StudentAttendTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		38332B9F8E5CF3BFAF887C98 /* ImportExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportExportTests.swift; sourceTree = "<group>"; };
 		434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIDCaptureField.swift; sourceTree = "<group>"; };
 		46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceFlowTests.swift; sourceTree = "<group>"; };
+		47627A2C090A288C74E32EA3 /* SpreadsheetImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpreadsheetImport.swift; sourceTree = "<group>"; };
 		5B7E8E3F64175758E8938E6D /* StudentAttendApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentAttendApp.swift; sourceTree = "<group>"; };
 		65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceModels.swift; sourceTree = "<group>"; };
 		6ADD0096C46F2A564EAC05FE /* SampleRoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleRoster.swift; sourceTree = "<group>"; };
+		6E1DA837BA1852463CC27C9A /* PhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoStore.swift; sourceTree = "<group>"; };
 		7F33E25909C1EA9F80369F90 /* StudentAttend.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StudentAttend.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8587599BFCB81788EE37D850 /* CardNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardNumber.swift; sourceTree = "<group>"; };
+		912E63F4E5B22CA369DC6FCF /* ClassStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassStatistics.swift; sourceTree = "<group>"; };
 		BB56C6E14B00A3D827CC772D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D067C77730675484DC53C6B9 /* StaffSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffSettingsTests.swift; sourceTree = "<group>"; };
+		D6806C58B642C11C0D593B20 /* StaffSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffSettingsStore.swift; sourceTree = "<group>"; };
+		DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrivePhotoImport.swift; sourceTree = "<group>"; };
 		DBEA21EC5FBACFB64313C1A3 /* sample-roster.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "sample-roster.json"; sourceTree = "<group>"; };
+		E2FFE77EAFCA08CF7CEBC76B /* PhoneAttendanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneAttendanceView.swift; sourceTree = "<group>"; };
 		E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentPhotoPlaceholder.swift; sourceTree = "<group>"; };
+		EAD879F548A2A82F9C5B6CDE /* RosterCSV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterCSV.swift; sourceTree = "<group>"; };
 		EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackPlayer.swift; sourceTree = "<group>"; };
+		F63098095EA48A8DA45A124E /* StaffSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaffSettingsView.swift; sourceTree = "<group>"; };
+		F743D6A686ADECBB572A5C6E /* RosterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RosterStore.swift; sourceTree = "<group>"; };
 		F85F193C023FCC81E43090AB /* AttendanceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -61,7 +93,12 @@
 			isa = PBXGroup;
 			children = (
 				8587599BFCB81788EE37D850 /* CardNumber.swift */,
+				DABF9E6E21A307E07A89C27D /* DrivePhotoImport.swift */,
 				EB9A9CB712B154B92F869230 /* FeedbackPlayer.swift */,
+				22C5F6CFC14E9674260BF9C8 /* GoogleSheetImport.swift */,
+				EAD879F548A2A82F9C5B6CDE /* RosterCSV.swift */,
+				47627A2C090A288C74E32EA3 /* SpreadsheetImport.swift */,
+				25B1DB4C8DE8EC5B870214CA /* ZipArchive.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -71,6 +108,9 @@
 			children = (
 				22DD02FD28E71E5D2D8E3714 /* AttendanceView.swift */,
 				434FF7FDEB99F24E7D719E95 /* HIDCaptureField.swift */,
+				E2FFE77EAFCA08CF7CEBC76B /* PhoneAttendanceView.swift */,
+				0C76F2FD66829BE24AD5F1C7 /* StaffPinView.swift */,
+				F63098095EA48A8DA45A124E /* StaffSettingsView.swift */,
 				E3A90B591F6B623EA9783058 /* StudentPhotoPlaceholder.swift */,
 				09CA664EBEADB4C58D767B55 /* TestCardField.swift */,
 			);
@@ -90,6 +130,7 @@
 			isa = PBXGroup;
 			children = (
 				65B35BEF5DC186AE335C7F9D /* AttendanceModels.swift */,
+				912E63F4E5B22CA369DC6FCF /* ClassStatistics.swift */,
 				2FA36B0B39165A1D1EC3CF5B /* Student.swift */,
 			);
 			path = Models;
@@ -100,6 +141,9 @@
 			children = (
 				46894BD700DBED8BC6C076E2 /* AttendanceFlowTests.swift */,
 				000415AA71332316A15C643F /* CardNumberTests.swift */,
+				38332B9F8E5CF3BFAF887C98 /* ImportExportTests.swift */,
+				2FCB7B6F0D0BF4186F342114 /* RosterAdminTests.swift */,
+				D067C77730675484DC53C6B9 /* StaffSettingsTests.swift */,
 			);
 			path = StudentAttendTests;
 			sourceTree = "<group>";
@@ -108,7 +152,11 @@
 			isa = PBXGroup;
 			children = (
 				F85F193C023FCC81E43090AB /* AttendanceStore.swift */,
+				177B2292858BDAA0C8690DEA /* AuditStore.swift */,
+				6E1DA837BA1852463CC27C9A /* PhotoStore.swift */,
+				F743D6A686ADECBB572A5C6E /* RosterStore.swift */,
 				6ADD0096C46F2A564EAC05FE /* SampleRoster.swift */,
+				D6806C58B642C11C0D593B20 /* StaffSettingsStore.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -228,14 +276,27 @@
 				78D3FD20EAB4F13F2982B316 /* AttendanceStore.swift in Sources */,
 				867A56703F2BBB7326E271A2 /* AttendanceView.swift in Sources */,
 				CAEB59FA33206F97D504AED6 /* AttendanceViewModel.swift in Sources */,
+				EFA0A6FA0FF62D01147FAB64 /* AuditStore.swift in Sources */,
 				B4A6221C24F49A598A149A0E /* CardNumber.swift in Sources */,
+				C37FD783B3AC7B5407BF2A7D /* ClassStatistics.swift in Sources */,
+				7E5006A334BAEE14008D3487 /* DrivePhotoImport.swift in Sources */,
 				2FE5FFC520142AE788BFE0E8 /* FeedbackPlayer.swift in Sources */,
+				29584CBDFAFA334986114753 /* GoogleSheetImport.swift in Sources */,
 				9E5C51FDF86FDE5F5D655313 /* HIDCaptureField.swift in Sources */,
+				A82F980CDCA41E7E93D87975 /* PhoneAttendanceView.swift in Sources */,
+				C7CD24093D6112E7FA360127 /* PhotoStore.swift in Sources */,
+				3BCB86EB84F3F073DD195CE8 /* RosterCSV.swift in Sources */,
+				50B99B12F06CBAEF75B782CB /* RosterStore.swift in Sources */,
 				E0B08FC4C3A2B140AF7E06DD /* SampleRoster.swift in Sources */,
+				3757DC8D355CFD11C183FE02 /* SpreadsheetImport.swift in Sources */,
+				6EDCF46A6E43C1DC398BAA6A /* StaffPinView.swift in Sources */,
+				800B1138DDD33CEA1C2174AD /* StaffSettingsStore.swift in Sources */,
+				2BCE5428E77507D1CF4BD4B6 /* StaffSettingsView.swift in Sources */,
 				66A568CB3459D7905932D5F7 /* Student.swift in Sources */,
 				5F43891A42B140419515CAB6 /* StudentAttendApp.swift in Sources */,
 				64213C543AC1376A002FE114 /* StudentPhotoPlaceholder.swift in Sources */,
 				1A6091B121C68237353DD1C4 /* TestCardField.swift in Sources */,
+				DE9744C36595A5A0B13D40BB /* ZipArchive.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -245,6 +306,9 @@
 			files = (
 				B0E0F8F7B13958E409F878F6 /* AttendanceFlowTests.swift in Sources */,
 				60F6383EC007C55ADD9D710E /* CardNumberTests.swift in Sources */,
+				A1E96196E0B6001169148EDE /* ImportExportTests.swift in Sources */,
+				52FB057F8CF103947A2A5175 /* RosterAdminTests.swift in Sources */,
+				4B6C035B92802767F76413C5 /* StaffSettingsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -319,7 +383,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -350,10 +414,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "拍卡考勤";
 				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "職員設定用來為學生選擇相片。";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -365,7 +431,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -422,7 +488,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -436,10 +502,12 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "拍卡考勤";
 				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "職員設定用來為學生選擇相片。";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
 				INFOPLIST_KEY_UIStatusBarHidden = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -451,7 +519,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};

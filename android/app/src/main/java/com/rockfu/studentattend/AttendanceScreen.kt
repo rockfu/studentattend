@@ -1,7 +1,9 @@
 package com.rockfu.studentattend
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -56,21 +62,62 @@ private val SuccessGreen = Color(0xFF2E9E52)
 private val DuplicateGold = Color(0xFFDBA314)
 private val Ink = Color(0xFF1F2E47)
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AttendanceScreen(
     state: AttendanceUiState,
     onTestCardNumberChange: (String) -> Unit,
     onTestFieldFocusChanged: (Boolean) -> Unit,
     onSubmitTestField: () -> Unit,
+    onOpenStaffSettings: () -> Unit,
+    viewModel: AttendanceViewModel,
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         while (true) {
             now = System.currentTimeMillis()
             delay(1_000)
         }
     }
+    LaunchedEffect(state.display) {
+        if (state.display != AttendanceDisplay.Idle && pagerState.currentPage != 0) {
+            pagerState.animateScrollToPage(0)
+        }
+    }
 
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxSize(),
+    ) { page ->
+        if (page == 0) {
+            TapPage(
+                state = state,
+                nowMillis = now,
+                onTestCardNumberChange = onTestCardNumberChange,
+                onTestFieldFocusChanged = onTestFieldFocusChanged,
+                onSubmitTestField = {
+                    scope.launch { pagerState.animateScrollToPage(0) }
+                    onSubmitTestField()
+                },
+                onOpenStaffSettings = onOpenStaffSettings,
+            )
+        } else {
+            ClassStatisticsScreen(viewModel = viewModel, showBackButton = false)
+        }
+    }
+}
+
+@Composable
+private fun TapPage(
+    state: AttendanceUiState,
+    nowMillis: Long,
+    onTestCardNumberChange: (String) -> Unit,
+    onTestFieldFocusChanged: (Boolean) -> Unit,
+    onSubmitTestField: () -> Unit,
+    onOpenStaffSettings: () -> Unit,
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -78,7 +125,7 @@ fun AttendanceScreen(
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Header(schoolName = state.schoolName, nowMillis = now)
+            Header(schoolName = state.schoolName, nowMillis = nowMillis, onOpenStaffSettings = onOpenStaffSettings)
             Spacer(Modifier.height(12.dp))
             Box(
                 modifier = Modifier
@@ -116,10 +163,20 @@ fun AttendanceScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Header(schoolName: String, nowMillis: Long) {
+private fun Header(schoolName: String, nowMillis: Long, onOpenStaffSettings: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(schoolName, color = Color.Gray, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            schoolName,
+            color = Color.Gray,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.combinedClickable(
+                onClick = {},
+                onLongClick = onOpenStaffSettings,
+            ),
+        )
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
             Text(formatDate(nowMillis), color = Color.Gray, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)

@@ -56,6 +56,158 @@
       "englishName": "Test Card",
       "className": "測試",
       "cardNumber": "0007679246"
+    },
+    {
+      "id": "S008",
+      "studentNumber": "2026008",
+      "chineseName": "何詠詩",
+      "englishName": "Ho Wing Sze",
+      "className": "1B",
+      "cardNumber": "1000000007"
+    },
+    {
+      "id": "S009",
+      "studentNumber": "2026009",
+      "chineseName": "吳家俊",
+      "englishName": "Ng Ka Chun",
+      "className": "1C",
+      "cardNumber": "1000000008"
+    },
+    {
+      "id": "S010",
+      "studentNumber": "2026010",
+      "chineseName": "周凱琳",
+      "englishName": "Chow Hoi Lam",
+      "className": "1D",
+      "cardNumber": "1000000009"
+    },
+    {
+      "id": "S011",
+      "studentNumber": "2026011",
+      "chineseName": "鄭子軒",
+      "englishName": "Cheng Tsz Hin",
+      "className": "2A",
+      "cardNumber": "1000000010"
+    },
+    {
+      "id": "S012",
+      "studentNumber": "2026012",
+      "chineseName": "梁雅文",
+      "englishName": "Leung Nga Man",
+      "className": "2C",
+      "cardNumber": "1000000011"
+    },
+    {
+      "id": "S013",
+      "studentNumber": "2026013",
+      "chineseName": "馮志明",
+      "englishName": "Fung Chi Ming",
+      "className": "2D",
+      "cardNumber": "1000000012"
+    },
+    {
+      "id": "S014",
+      "studentNumber": "2026014",
+      "chineseName": "蔡詠琪",
+      "englishName": "Choi Wing Ki",
+      "className": "3A",
+      "cardNumber": "1000000013"
+    },
+    {
+      "id": "S015",
+      "studentNumber": "2026015",
+      "chineseName": "葉俊傑",
+      "englishName": "Yip Chun Kit",
+      "className": "3B",
+      "cardNumber": "1000000014"
+    },
+    {
+      "id": "S016",
+      "studentNumber": "2026016",
+      "chineseName": "謝嘉欣",
+      "englishName": "Tse Ka Yan",
+      "className": "3D",
+      "cardNumber": "1000000015"
+    },
+    {
+      "id": "S017",
+      "studentNumber": "2026017",
+      "chineseName": "曾浩然",
+      "englishName": "Tsang Ho Yin",
+      "className": "4B",
+      "cardNumber": "1000000016"
+    },
+    {
+      "id": "S018",
+      "studentNumber": "2026018",
+      "chineseName": "鄧美玲",
+      "englishName": "Tang Mei Ling",
+      "className": "4C",
+      "cardNumber": "1000000017"
+    },
+    {
+      "id": "S019",
+      "studentNumber": "2026019",
+      "chineseName": "許家輝",
+      "englishName": "Hui Ka Fai",
+      "className": "4D",
+      "cardNumber": "1000000018"
+    },
+    {
+      "id": "S020",
+      "studentNumber": "2026020",
+      "chineseName": "蕭詠琳",
+      "englishName": "Siu Wing Lam",
+      "className": "5A",
+      "cardNumber": "1000000019"
+    },
+    {
+      "id": "S021",
+      "studentNumber": "2026021",
+      "chineseName": "潘俊宇",
+      "englishName": "Poon Chun Yu",
+      "className": "5B",
+      "cardNumber": "1000000020"
+    },
+    {
+      "id": "S022",
+      "studentNumber": "2026022",
+      "chineseName": "袁嘉欣",
+      "englishName": "Yuen Ka Yan",
+      "className": "5C",
+      "cardNumber": "1000000021"
+    },
+    {
+      "id": "S023",
+      "studentNumber": "2026023",
+      "chineseName": "余志偉",
+      "englishName": "Yu Chi Wai",
+      "className": "5D",
+      "cardNumber": "1000000022"
+    },
+    {
+      "id": "S024",
+      "studentNumber": "2026024",
+      "chineseName": "杜雅婷",
+      "englishName": "To Nga Ting",
+      "className": "6A",
+      "cardNumber": "1000000023"
+    },
+    {
+      "id": "S025",
+      "studentNumber": "2026025",
+      "chineseName": "蘇浩文",
+      "englishName": "So Ho Man",
+      "className": "6C",
+      "cardNumber": "1000000024"
+    },
+    {
+      "id": "S026",
+      "studentNumber": "2026026",
+      "chineseName": "盧詠珊",
+      "englishName": "Lo Wing Shan",
+      "className": "6D",
+      "cardNumber": "1000000025"
     }
   ]
 }

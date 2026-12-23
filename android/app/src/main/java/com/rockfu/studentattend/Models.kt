@@ -7,6 +7,7 @@ data class Student(
     val englishName: String,
     val className: String,
     val cardNumber: String,
+    val photoFileName: String? = null,
 )
 
 data class SampleRoster(

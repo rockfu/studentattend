@@ -16,17 +16,22 @@ class AttendanceStore(
     }
 
     fun firstSuccessToday(studentId: String, nowMillis: Long = System.currentTimeMillis()): TapRecord? {
-        return recordsToday(nowMillis).firstOrNull {
+        return recordsTodayInternal(nowMillis).firstOrNull {
             it.studentId == studentId && it.outcome == TapOutcome.SUCCESS
         }
     }
 
+    fun recordsToday(nowMillis: Long = System.currentTimeMillis()): List<TapRecord> = recordsTodayInternal(nowMillis)
+
     fun uniqueArrivedCountToday(nowMillis: Long = System.currentTimeMillis()): Int {
-        return recordsToday(nowMillis)
+        return arrivedStudentIds(nowMillis).size
+    }
+
+    fun arrivedStudentIds(nowMillis: Long = System.currentTimeMillis()): Set<String> {
+        return recordsTodayInternal(nowMillis)
             .filter { it.outcome == TapOutcome.SUCCESS || it.outcome == TapOutcome.DUPLICATE }
             .mapNotNull { it.studentId }
             .toSet()
-            .size
     }
 
     fun append(record: TapRecord) {
@@ -34,7 +39,7 @@ class AttendanceStore(
         persist()
     }
 
-    private fun recordsToday(nowMillis: Long): List<TapRecord> {
+    private fun recordsTodayInternal(nowMillis: Long): List<TapRecord> {
         return records.filter { isSameDay(it.timestampMillis, nowMillis) }
     }
 

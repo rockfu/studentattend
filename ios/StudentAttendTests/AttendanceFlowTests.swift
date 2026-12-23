@@ -4,14 +4,17 @@ import XCTest
 @MainActor
 final class AttendanceFlowTests: XCTestCase {
     private var storeURL: URL!
+    private var rosterURL: URL!
 
     override func setUp() {
         super.setUp()
         storeURL = FileManager.default.temporaryDirectory.appendingPathComponent("taps-\(UUID().uuidString).json")
+        rosterURL = FileManager.default.temporaryDirectory.appendingPathComponent("roster-\(UUID().uuidString).json")
     }
 
     override func tearDown() {
         try? FileManager.default.removeItem(at: storeURL)
+        try? FileManager.default.removeItem(at: rosterURL)
         super.tearDown()
     }
 
@@ -29,8 +32,7 @@ final class AttendanceFlowTests: XCTestCase {
                 )
             ]
         )
-        let store = AttendanceStore(fileURL: storeURL)
-        let viewModel = AttendanceViewModel(roster: roster, store: store, idleDelayNanoseconds: 60_000_000_000)
+        let viewModel = makeViewModel(roster: roster)
 
         viewModel.submitRawCard("1000000001")
         guard case .success(let student, _) = viewModel.display else {
@@ -76,8 +78,7 @@ final class AttendanceFlowTests: XCTestCase {
                 )
             ]
         )
-        let store = AttendanceStore(fileURL: storeURL)
-        let viewModel = AttendanceViewModel(roster: roster, store: store, idleDelayNanoseconds: 60_000_000_000)
+        let viewModel = makeViewModel(roster: roster)
 
         viewModel.submitRawCard("0007679246")
         guard case .success(let student, _) = viewModel.display else {
@@ -97,5 +98,17 @@ final class AttendanceFlowTests: XCTestCase {
             return XCTFail("expected sample card success")
         }
         XCTAssertEqual(sample.chineseName, "李小明")
+    }
+
+    private func makeViewModel(roster: SampleRoster) -> AttendanceViewModel {
+        AttendanceViewModel(
+            roster: roster,
+            store: AttendanceStore(fileURL: storeURL),
+            settings: StaffSettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString)!),
+            rosterStore: RosterStore(seed: roster, fileURL: rosterURL),
+            photoStore: PhotoStore(folder: FileManager.default.temporaryDirectory.appendingPathComponent("photos-\(UUID().uuidString)", isDirectory: true)),
+            auditStore: AuditStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("audit-\(UUID().uuidString).json")),
+            idleDelayNanoseconds: 60_000_000_000
+        )
     }
 }
